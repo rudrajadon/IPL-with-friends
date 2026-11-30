@@ -3,7 +3,6 @@ import { SignInButton, SignUpButton, UserButton } from "@clerk/clerk-react";
 import CreateRoomModal from "./CreateRoomModal";
 import JoinRoomModal from "./JoinRoomModal";
 import { API_BASE_URL, fileUrl } from "../config";
-import { Brand } from "../ui";
 import "./Home.css";
 
 const Home = ({
@@ -21,8 +20,7 @@ const Home = ({
   useEffect(() => {
     fetch(`${API_BASE_URL}/teams`)
       .then((res) => res.json())
-      .then((data) => setTeams(Array.isArray(data) ? data : []))
-      .catch(() => setTeams([]));
+      .then((data) => setTeams(data));
   }, []);
 
   // State for facts and animation
@@ -61,170 +59,166 @@ const Home = ({
     return () => clearInterval(interval);
   }, [iplFacts.length]);
 
-  const firstName = String(account?.username || "").split(" ")[0];
-
   return (
-    <div className="home">
-      {showCreateModal && (
-        <CreateRoomModal
-          teams={teams}
-          account={account}
-          createRoom={(data) => createRoom(data)}
-          closeModal={() => setShowCreateModal(false)}
-        />
-      )}
-      {showJoinModal && (
-        <JoinRoomModal
-          account={account}
-          joinRoom={(data) => joinRoom(data)}
-          closeModal={() => setShowJoinModal(false)}
-        />
-      )}
-
-      <header className="topbar home-topbar">
-        <Brand label="Auction Control Center" />
-        <div className="topbar-right">
-          {account?.playerId && (
-            <div className="home-user">
-              <UserButton afterSignOutUrl="/" />
-            </div>
-          )}
-        </div>
-      </header>
-
-      <main className="home-main">
-        <section className="home-hero">
-          <img src={fileUrl("ipl.png")} alt="IPL" className="home-ipl" />
-          <h1 className="home-title">
-            Build your dream <span className="grad-text">IPL&nbsp;squad.</span>
+    <div className="home-page">
+      {/* --- MOBILE ONLY: COMING SOON OVERLAY --- */}
+      <div className="mobile-only-overlay">
+        <div className="mobile-content">
+          <img src={fileUrl("ipl.png")} alt="IPL" className="mobile-logo" />
+          <h2 className="mobile-status-eyebrow">Auction Control Center</h2>
+          <h1 className="mobile-title">
+            Best experienced on <span className="highlight">Desktop.</span>
           </h1>
-
-          <p className="home-sub">
-            Create a private room, pick your franchise and outbid your friends
-            in a real-time auction. Every rupee of your{" "}
-            <span className="home-sub-strong">₹100 Cr</span> purse
-            counts.
+          <p className="mobile-subtitle">
+            To ensure the best bidding experience and real-time synchronization,
+            our Auction Center is currently optimized for larger screens.
           </p>
-        </section>
-
-        <section className="home-panel">
-          {!account?.playerId ? (
-            <div className="home-auth">
-              <h2 className="home-panel-title">
-                {authMode === "login" ? "Log in to play" : "Create your account"}
-              </h2>
-              <p className="home-panel-sub">
-                {authMode === "login"
-                  ? "Sign in to create a room or rejoin one you were in."
-                  : "Set up a player profile in a few seconds."}
-              </p>
-
-              <div className="segmented" role="tablist">
-                <button
-                  role="tab"
-                  aria-selected={authMode === "login"}
-                  className={authMode === "login" ? "is-active" : ""}
-                  onClick={() => setAuthMode("login")}
-                >
-                  Log in
-                </button>
-                <button
-                  role="tab"
-                  aria-selected={authMode === "register"}
-                  className={authMode === "register" ? "is-active" : ""}
-                  onClick={() => setAuthMode("register")}
-                >
-                  Create account
-                </button>
-              </div>
-
-              <div className="home-auth-action">
-                {!clerkLoaded && (
-                  <div className="home-loading">
-                    <span className="spinner" aria-hidden="true" />
-                    Loading sign-in
-                  </div>
-                )}
-                {clerkLoaded &&
-                  !clerkSignedIn &&
-                  (authMode === "login" ? (
-                    <SignInButton mode="modal">
-                      <button className="btn btn-primary btn-block">Sign in</button>
-                    </SignInButton>
-                  ) : (
-                    <SignUpButton mode="modal">
-                      <button className="btn btn-primary btn-block">
-                        Create account
-                      </button>
-                    </SignUpButton>
-                  ))}
-                {clerkLoaded && clerkSignedIn && (
-                  <div className="home-loading">
-                    <span className="spinner" aria-hidden="true" />
-                    Getting your profile ready
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="home-actions">
-              <h2 className="home-panel-title">
-                {firstName ? `Welcome, ${firstName}` : "Welcome back"}
-              </h2>
-              <p className="home-panel-sub">
-                Host a new auction or jump into a friend&apos;s room.
-              </p>
-              <div className="home-buttons">
-                <button
-                  className="btn btn-primary btn-block"
-                  onClick={() => setShowCreateModal(true)}
-                >
-                  Create Room
-                </button>
-                <button
-                  className="btn btn-ghost btn-block"
-                  onClick={() => setShowJoinModal(true)}
-                >
-                  Join Room
-                </button>
-              </div>
-            </div>
-          )}
-
-          <figure className="home-fact">
-            <figcaption className="eyebrow">Did you know?</figcaption>
-            <blockquote
-              className={`home-fact-text ${isFading ? "fade-out" : "fade-in"}`}
-            >
+          <div className="mobile-badge">
+            🚀 Launching Mobile Version Soon
+          </div>
+          {/* Static container, dynamic content */}
+          <div className="mobile-fun-fact">
+            <strong>Did you know?</strong>
+            {/* The fade is now isolated to just the text below */}
+            <div className={`fact-text ${isFading ? "fade-out" : "fade-in"}`}>
               {iplFacts[factIndex]}
-            </blockquote>
-          </figure>
-        </section>
+            </div>
+          </div>
+        </div>
+      </div>
 
-        <ol className="home-steps">
-          <li>
-            <span className="home-step-no">01</span>
-            <span className="home-step-text">
-              <strong>Open a room</strong>
-              Share a six-letter code
-            </span>
-          </li>
-          <li>
-            <span className="home-step-no">02</span>
-            <span className="home-step-text">
-              <strong>Pick a franchise</strong>
-              Eight teams, one owner each
-            </span>
-          </li>
-          <li>
-            <span className="home-step-no">03</span>
-            <span className="home-step-text">
-              <strong>Bid live</strong>
-              Build a 15-player squad
-            </span>
-          </li>
-        </ol>
-      </main>
+      {/* --- DESKTOP VIEW: ORIGINAL APP --- */}
+      <div className="desktop-content-wrapper">
+        {account?.playerId && (
+          <div className="profile-floating">
+            <UserButton afterSignOutUrl="/" />
+          </div>
+        )}
+
+        {showCreateModal && (
+          <CreateRoomModal
+            teams={teams}
+            account={account}
+            createRoom={(data) => createRoom(data)}
+            closeModal={() => setShowCreateModal(false)}
+          />
+        )}
+        {showJoinModal && (
+          <JoinRoomModal
+            account={account}
+            joinRoom={(data) => joinRoom(data)}
+            closeModal={() => setShowJoinModal(false)}
+          />
+        )}
+
+        <main className="auction-card">
+          <section className="info-section">
+            <div className="logo">
+              <img src={fileUrl("ipl.png")} alt="IPL" className="logo-image" />
+              Auction Control Center
+            </div>
+
+            <h1 className="title">
+              Build your dream <span className="highlight">IPL squad.</span>
+            </h1>
+
+            <p className="subtitle">
+              Create a private room or join an existing room and compete in a live
+              auction with your friends.
+            </p>
+
+            <div className="features">
+              <span className="feature-tag">Live bidding</span>
+              <span className="feature-tag">Team purses</span>
+              <span className="feature-tag">Player stats</span>
+              <span className="feature-tag">Room-based play</span>
+              <span className="feature-tag">Point-based scoring</span>
+            </div>
+          </section>
+
+          <section className="action-section">
+            {!account?.playerId ? (
+              <div className="auth-shell">
+                <p className="auth-eyebrow">Account Access</p>
+                <h3 className="auth-title">
+                  {authMode === "login"
+                    ? "Log in to continue"
+                    : "Create your account"}
+                </h3>
+                <p className="auth-subtitle">
+                  {authMode === "login"
+                    ? "Use Clerk sign-in to re-enter your room safely."
+                    : "Create a new player profile instantly using Clerk."}
+                </p>
+
+                <div className="auth-mode-toggle">
+                  <button
+                    className={`auth-mode-btn ${
+                      authMode === "login" ? "active" : ""
+                    }`}
+                    onClick={() => setAuthMode("login")}
+                  >
+                    Login
+                  </button>
+                  <button
+                    className={`auth-mode-btn ${
+                      authMode === "register" ? "active" : ""
+                    }`}
+                    onClick={() => setAuthMode("register")}
+                  >
+                    Create Account
+                  </button>
+                </div>
+
+                <div className="auth-google-wrap">
+                  {!clerkLoaded && (
+                    <div className="feature-tag">Loading authentication...</div>
+                  )}
+                  {clerkLoaded &&
+                    !clerkSignedIn &&
+                    (authMode === "login" ? (
+                      <SignInButton mode="modal">
+                        <button className="btn btn-secondary">Sign In</button>
+                      </SignInButton>
+                    ) : (
+                      <SignUpButton mode="modal">
+                        <button className="btn btn-secondary">
+                          Create Account
+                        </button>
+                      </SignUpButton>
+                    ))}
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="buttons">
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => setShowCreateModal(true)}
+                  >
+                    Create Room
+                  </button>
+
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => setShowJoinModal(true)}
+                  >
+                    Join Room
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* Desktop Fun Fact - Fixed container with fading text */}
+            <div className="fun-fact">
+              <strong>Did you know?</strong>
+              <div className={`fact-text-desktop ${isFading ? "fade-out" : "fade-in"}`}>
+                {iplFacts[factIndex]}
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
   );
 };
