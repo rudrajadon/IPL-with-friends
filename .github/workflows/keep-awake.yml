@@ -10,4 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping the server
-        run: curl -fsS --max-time 60 --retry 2 https://iplwithfriends.in/teams -o /dev/null || echo "ping failed (server may be waking up)"
+        run: curl -fsS --max-time 60 --retry 2 https://iplwithfriends.onrender.com/teams -o /dev/null || echo "ping failed (server may be waking up)"
