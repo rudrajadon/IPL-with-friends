@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { audioUrl } from "../config";
-import { Brand } from "../ui";
+import { audioUrl, fileUrl } from "../config";
 import "./ResultsWaiting.css";
 
 const WAIT_SECONDS = 15;
@@ -96,46 +95,36 @@ const ResultsWaiting = ({ room, revealAt, roomState }) => {
     audio.load();
   }, [roomState]);
 
-  const RADIUS = 70;
-  const circumference = 2 * Math.PI * RADIUS;
-  const progress = Math.min(1, Math.max(0, secondsLeft / WAIT_SECONDS));
-
   return (
-    <div className="rw">
-      <header className="topbar">
-        <Brand label="Results" />
-        <span className="pill">
-          Room <strong className="rw-code">{(room || "").toUpperCase()}</strong>
-        </span>
-      </header>
+    <div className="results-wait-page">
+      <div className="results-wait-card">
+        {/* <div className="results-wait-logo-row">
+          <img
+            src={fileUrl("ipl.png")}
+            alt="IPL"
+            className="results-wait-logo"
+          />
+          <span className="results-wait-badge">Official Results Desk</span>
+        </div> */}
 
-      <main className="rw-main">
-        <h1 className="rw-title">
-          Counting the <span>points.</span>
-        </h1>
-        <p className="rw-sub">
-          Checking every squad against the rules and ranking the franchises.
-          The champion is revealed in a moment.
+        <p className="results-wait-room">Room: {(room || "").toUpperCase()}</p>
+        <h1 className="results-wait-title">Results are being finalized</h1>
+        <p className="results-wait-subtitle">
+          Please standby while rankings and winner announcement are prepared.
         </p>
 
-        <div className="rw-ring">
-          <svg viewBox="0 0 160 160" aria-hidden="true">
-            <circle className="rw-ring-track" cx="80" cy="80" r={RADIUS} />
-            <circle
-              className="rw-ring-fill"
-              cx="80"
-              cy="80"
-              r={RADIUS}
-              strokeDasharray={circumference}
-              strokeDashoffset={circumference * (1 - progress)}
-            />
-          </svg>
-          <div className="rw-ring-text">
-            <span className="rw-ring-value num">{secondsLeft}</span>
-            <span className="rw-ring-unit">seconds</span>
-          </div>
+        <div className="results-wait-timer-wrap">
+          <div className="results-wait-timer">{secondsLeft}s</div>
+          <div className="results-wait-timer-label">Time Remaining</div>
         </div>
-      </main>
+
+        <div className="results-wait-progress">
+          <div
+            className="results-wait-progress-fill"
+            style={{ width: `${((15 - secondsLeft) / 15) * 100}%` }}
+          />
+        </div>
+      </div>
     </div>
   );
 };
