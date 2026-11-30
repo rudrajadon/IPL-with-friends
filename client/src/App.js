@@ -13,27 +13,29 @@ const CLERK_PUBLISHABLE_KEY = process.env.REACT_APP_CLERK_PUBLISHABLE_KEY || "";
 const AUCTION_END_TRANSITION_MS = 1800;
 const CLERK_DARK_APPEARANCE = {
   variables: {
-    colorBackground: "#0b1220",
-    colorInputBackground: "#0f172a",
-    colorInputText: "#e2e8f0",
-    colorText: "#e2e8f0",
-    colorTextSecondary: "#94a3b8",
-    colorPrimary: "#2563eb",
-    colorDanger: "#ef4444",
-    borderRadius: "12px",
+    colorBackground: "#0b1229",
+    colorInputBackground: "#0f1834",
+    colorInputText: "#eef2fb",
+    colorText: "#eef2fb",
+    colorTextSecondary: "#a9b3ca",
+    colorPrimary: "#f7c548",
+    colorTextOnPrimaryBackground: "#1b1405",
+    colorDanger: "#fb7185",
+    borderRadius: "14px",
+    fontFamily: "Inter, system-ui, sans-serif",
   },
   elements: {
     card: {
-      backgroundColor: "#0b1220",
-      border: "1px solid rgba(148, 163, 184, 0.22)",
-      boxShadow: "0 18px 48px rgba(2, 6, 23, 0.6)",
+      backgroundColor: "#0b1229",
+      border: "1px solid rgba(160, 175, 215, 0.24)",
+      boxShadow: "0 40px 80px -20px rgba(0, 0, 0, 0.7)",
     },
     formButtonPrimary: {
-      backgroundColor: "#2563eb",
-      color: "#f8fafc",
+      background: "linear-gradient(135deg, #ffe08a 0%, #f7c548 45%, #f59e0b 100%)",
+      color: "#1b1405",
     },
     footerActionText: {
-      color: "#94a3b8",
+      color: "#a9b3ca",
     },
   },
 };
@@ -370,13 +372,13 @@ function AppShell() {
     }
   };
 
-  return <div className="min-h-screen text-slate-100">{renderScreen()}</div>;
+  return <div className="app-shell">{renderScreen()}</div>;
 }
 
 function App() {
   if (!CLERK_PUBLISHABLE_KEY) {
     return (
-      <div className="min-h-screen text-slate-100 p-6">
+      <div className="screen-loading">
         Missing REACT_APP_CLERK_PUBLISHABLE_KEY in client/.env
       </div>
     );

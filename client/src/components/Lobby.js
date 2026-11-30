@@ -1,5 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
-import { audioUrl, fileUrl } from "../config";
+import { audioUrl } from "../config";
+import {
+  Brand,
+  CopyIcon,
+  TeamLogo,
+  initialsOf,
+  teamFullName,
+  teamStyle,
+} from "../ui";
 import "./Lobby.css";
 
 const installGlobalAudioUnlock = () => {
@@ -50,6 +58,7 @@ const installGlobalAudioUnlock = () => {
 
 const Lobby = ({ socket, room, initialRoomState }) => {
   const [roomState, setRoomState] = useState(initialRoomState);
+  const [copied, setCopied] = useState(false);
   const waitingAudioCtxRef = useRef(null);
   const waitingAudioBufferRef = useRef(null);
   const waitingAudioSourceRef = useRef(null);
@@ -294,13 +303,20 @@ const Lobby = ({ socket, room, initialRoomState }) => {
   const copyRoomCode = async () => {
     try {
       await navigator.clipboard.writeText(room);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1400);
     } catch (err) {
       console.error("Failed to copy room code", err);
     }
   };
 
   if (!roomState) {
-    return <div>Loading...</div>;
+    return (
+      <div className="screen-loading">
+        <span className="spinner" aria-hidden="true" />
+        Joining room
+      </div>
+    );
   }
 
   const safeTeams = Array.isArray(roomState.teams) ? roomState.teams : [];
@@ -329,46 +345,67 @@ const Lobby = ({ socket, room, initialRoomState }) => {
     return roomState.users?.[team.owner]?.name || "Unknown";
   };
 
+  const isHost = roomState.admin === socket.id;
+  const statusText =
+    participants.length < 2
+      ? "Waiting for at least one more friend to join."
+      : !allParticipantsPickedTeam
+        ? "Everyone needs a franchise before the auction can start."
+        : roomState.auctionStarted
+          ? "The auction has already started."
+          : isHost
+            ? "Everyone is in. Start the auction when you're ready."
+            : "Everyone is in. Waiting for the host to start.";
+
+  const startLabel = isHost
+    ? canStartAuction
+      ? "Enter Auction Room"
+      : "Waiting for players"
+    : "Waiting for host";
+
   return (
-    <div className="lobby-page">
-      <div className="lobby-container">
-        <header className="lobby-header glass-card">
-          <div className="header-title">
-            <img src={fileUrl("ipl.png")} alt="IPL" className="logo-image" />
-            <div>
-              <h1 className="title">
-                Auction Room <span className="highlight">Lobby.</span>
-              </h1>
-              <p className="subtitle">Plan your squad before the first bid.</p>
-            </div>
-          </div>
+    <div className="lobby">
+      <header className="topbar">
+        <Brand label="Lobby" />
+        <div className="topbar-right">
+          <button
+            className="code-pill"
+            onClick={copyRoomCode}
+            title="Copy room code"
+          >
+            <span className="code-pill-label">Room</span>
+            <span className="code-pill-value">
+              {copied ? "COPIED" : roomCode}
+            </span>
+            <CopyIcon />
+          </button>
+        </div>
+      </header>
 
-          <div className="room-stats">
-            <button
-              className="stat-box"
-              onClick={copyRoomCode}
-              title="Copy room code"
-            >
-              <span className="stat-label">Room Code</span>
-              <span className="stat-value highlight-text">{roomCode}</span>
-            </button>
-            {/* <div className="stat-box">
-              <span className="stat-label">Users</span>
-              <span className="stat-value">{participants.length}</span>
-            </div> */}
-            <div className="stat-box">
-              <span className="stat-label">Assigned</span>
-              <span className="stat-value">
-                {assignedTeams}/{totalSlots}
-              </span>
-            </div>
+      <main className="lobby-main">
+        <section className="lobby-head">
+          <div>
+            <p className="eyebrow">Pre-auction</p>
+            <h1 className="lobby-title">
+              Auction room <span className="grad-text">lobby.</span>
+            </h1>
+            <p className="lobby-sub">
+              Share the code <strong className="gold-text">{roomCode}</strong>{" "}
+              with your friends. Each of you takes one franchise.
+            </p>
           </div>
-        </header>
+          <div className="lobby-count">
+            <span className="lobby-count-value num">
+              {assignedTeams}
+              <span>/{totalSlots}</span>
+            </span>
+            <span className="eyebrow">Franchises taken</span>
+          </div>
+        </section>
 
-        <main className="lobby-grid">
-          <section className="teams-section glass-card">
-            <h2 className="section-title">Franchise Owners</h2>
-            <div className="teams-grid">
+        <div className="lobby-grid">
+          <section className="lobby-teams" aria-label="Franchises">
+            <div className="franchise-grid">
               {safeTeams.map((team) => {
                 const status = deriveTeamStatus(team);
                 const ownerName = getOwnerName(team);
@@ -376,82 +413,83 @@ const Lobby = ({ socket, room, initialRoomState }) => {
                 return (
                   <div
                     key={team.id}
-                    className={`team-card ${status === "yours" ? "selected" : ""}`}
+                    className={`franchise is-${status}`}
+                    style={teamStyle(team)}
                   >
-                    <div className="team-info">
-                      <div className="team-avatar">{team.id}</div>
-                      <div>
-                        <h3 className="team-name">{team.name}</h3>
-                        <p className="team-owner">
-                          {status === "yours" ? (
-                            <span className="highlight-text">
-                              Owned by: You
-                            </span>
-                          ) : (
-                            `Owned by: ${ownerName}`
-                          )}
-                        </p>
-                      </div>
+                    <TeamLogo team={team} size={56} />
+                    <div className="franchise-text">
+                      <span className="franchise-name">{team.name}</span>
+                      <span className="franchise-full">
+                        {teamFullName(team)}
+                      </span>
                     </div>
-                    {status === "yours" && (
-                      <span className="feature-tag active-tag">YOURS</span>
-                    )}
+                    <span className="franchise-owner">
+                      {status === "available" ? (
+                        <span className="franchise-open">Open</span>
+                      ) : status === "yours" ? (
+                        <span className="franchise-you">You</span>
+                      ) : (
+                        <>
+                          <span className="franchise-avatar">
+                            {initialsOf(ownerName)}
+                          </span>
+                          <span className="franchise-owner-name">
+                            {ownerName}
+                          </span>
+                        </>
+                      )}
+                    </span>
                   </div>
                 );
               })}
             </div>
           </section>
 
-          <aside className="sidebar-section">
-            <div className="admin-card glass-card">
-              <h2 className="section-title">Admin Controls</h2>
-              <p className="admin-desc">
-                {participants.length < 2
-                  ? "Need at least 2 participants to start."
-                  : !allParticipantsPickedTeam
-                    ? "Everyone must select a franchise before starting."
-                    : roomState.auctionStarted
-                      ? "Auction already started."
-                      : "Start the auction when ready!"}
+          <aside className="lobby-side">
+            <div className="host-card">
+              <p className="eyebrow">{isHost ? "You're the host" : "Host"}</p>
+              <p className="host-status">
+                <span
+                  className={`host-dot ${canStartAuction ? "is-ready" : ""}`}
+                  aria-hidden="true"
+                />
+                {statusText}
               </p>
-              <button
-                className={`btn btn-primary ${!canStartAuction ? "disabled-btn" : ""}`}
-                onClick={startAuction}
-                disabled={!canStartAuction || roomState.admin !== socket.id}
-              >
-                {roomState.admin === socket.id
-                  ? canStartAuction
-                    ? "Enter Auction Room"
-                    : "Waiting for Participants..."
-                  : "Waiting for Host..."}
-              </button>
+              <div className="lobby-dock">
+                <button
+                  className="btn btn-gold btn-block"
+                  onClick={startAuction}
+                  disabled={!canStartAuction || !isHost}
+                >
+                  {startLabel}
+                </button>
+              </div>
             </div>
 
-            <div className="rules-card glass-card">
-              <h2 className="section-title">Auction Rules</h2>
-              <ul className="rules-list">
+            <div className="rules">
+              <h2 className="rules-title">House rules</h2>
+              <ol className="rules-list">
                 <li>
-                  Every franchise begins with a strict mega-auction purse of
-                  ₹100 Crores. Spend it wisely.
+                  <strong>₹100 Cr purse.</strong> Every franchise starts with
+                  the same mega-auction budget. Spend it wisely.
                 </li>
                 <li>
-                  Control the room by raising bids by 25L, 50L, or 1Cr at any
-                  point during a player's time under the hammer.
+                  <strong>Raise by 25L, 50L or 1 Cr</strong> at any point while
+                  a player is under the hammer.
                 </li>
                 <li>
-                  You must build a complete roster of exactly 15 players. Your
-                  squad must contain a minimum of 4 Batsmen, 4 Bowlers, and 1
-                  Wicketkeeper. You can have a maximum of 6 overseas players.
+                  <strong>Exactly 15 players.</strong> At least 4 batters, 4
+                  bowlers and 1 wicketkeeper, with no more than 6 overseas.
                 </li>
                 <li>
-                  Every player carries a point value based on current form and
-                  past records.
+                  <strong>Points decide it.</strong> Each player carries a
+                  value based on form and record. Highest total wins.
                 </li>
-              </ul>
+              </ol>
             </div>
           </aside>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 };
