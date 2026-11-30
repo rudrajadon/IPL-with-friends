@@ -338,7 +338,7 @@ const Results = ({ room, initialRoomState }) => {
             className={`winner-card ${winnerRevealed ? "is-revealed" : ""}`}
             style={teamStyle(winner)}
           >
-            <div className="winner-rays" aria-hidden="true" />
+            
             <button
               className="icon-btn winner-popup-close"
               onClick={(e) => {
@@ -355,11 +355,11 @@ const Results = ({ room, initialRoomState }) => {
               >
                 <img src={fileUrl("ipl.png")} alt="IPL" className="winner-ipl" />
                 <h2 className="winner-title">
-                  Results are <span className="gold-text">in.</span>
+                  Results are <span>in.</span>
                 </h2>
                 <p className="winner-sub">Tap below to reveal the champion.</p>
                 <button
-                  className="btn btn-gold btn-block winner-popup-rankings-btn"
+                  className="btn btn-primary btn-block winner-popup-rankings-btn"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRevealWinner();
@@ -372,11 +372,11 @@ const Results = ({ room, initialRoomState }) => {
               <div
                 className={`winner-phase ${winnerRevealed ? "is-visible" : "is-hidden"}`}
               >
-                <p className="eyebrow winner-eyebrow">Champions of the auction</p>
+                <p className="eyebrow">Champions of the auction</p>
                 <TeamLogo team={winner} size={150} className="winner-logo" />
                 <h2 className="winner-team">{teamFullName(winner)}</h2>
                 <p className="winner-points num">
-                  <span className="gold-text">{winner.points || 0}</span> pts
+                  <span>{winner.points || 0}</span> pts
                 </p>
                 <button
                   className="btn btn-ghost btn-block winner-popup-rankings-btn"
@@ -431,7 +431,7 @@ const Results = ({ room, initialRoomState }) => {
               </span>
             </div>
             <div className="res-champion-pts">
-              <span className="num gold-text">{winner.points || 0}</span>
+              <span className="num">{winner.points || 0}</span>
               <small>points</small>
             </div>
           </section>

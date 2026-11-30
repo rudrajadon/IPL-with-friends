@@ -69,7 +69,7 @@ const CreateRoomModal = ({ teams, createRoom, closeModal, account }) => {
             Cancel
           </button>
           <button
-            className="btn btn-gold"
+            className="btn btn-primary"
             onClick={handleCreateRoom}
             disabled={!canCreate}
           >

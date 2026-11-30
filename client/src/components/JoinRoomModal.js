@@ -6,6 +6,8 @@ const JoinRoomModal = ({ joinRoom, closeModal, account }) => {
   const [roomId, setRoomId] = useState("");
   const [teamId, setTeamId] = useState("");
   const [availableTeams, setAvailableTeams] = useState([]);
+  // idle | loading | ready | not-found | error
+  const [lookup, setLookup] = useState("idle");
   const normalizedRoomId = roomId.trim().toLowerCase();
   const canJoin = Boolean(
     account?.playerId && normalizedRoomId.length === 6 && teamId,
@@ -15,27 +17,37 @@ const JoinRoomModal = ({ joinRoom, closeModal, account }) => {
     setTeamId("");
 
     if (normalizedRoomId.length === 6) {
+      let cancelled = false;
+      setLookup("loading");
       fetch(`${API_BASE_URL}/rooms/${normalizedRoomId}/teams`)
         .then((res) => {
-          if (!res.ok) {
-            return [];
-          }
+          if (res.status === 404) return { notFound: true };
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();
         })
         .then((data) => {
-          if (Array.isArray(data)) {
-            setAvailableTeams(data);
-          } else {
+          if (cancelled) return;
+          if (data?.notFound) {
             setAvailableTeams([]);
+            setLookup("not-found");
+            return;
           }
+          setAvailableTeams(Array.isArray(data) ? data : []);
+          setLookup("ready");
         })
         .catch((error) => {
+          if (cancelled) return;
           console.error("Failed to fetch teams:", error);
           setAvailableTeams([]);
+          setLookup("error");
         });
-    } else {
-      setAvailableTeams([]);
+      return () => {
+        cancelled = true;
+      };
     }
+    setAvailableTeams([]);
+    setLookup("idle");
+    return undefined;
   }, [normalizedRoomId]);
 
   const handleJoinRoom = () => {
@@ -124,9 +136,15 @@ const JoinRoomModal = ({ joinRoom, closeModal, account }) => {
               value={teamId}
               onChange={setTeamId}
               emptyText={
-                normalizedRoomId.length === 6
-                  ? "No open franchises in this room, or the code is wrong."
-                  : "Enter the room code to see open franchises."
+                lookup === "loading"
+                  ? "Looking up the room..."
+                  : lookup === "not-found"
+                    ? "We couldn't find that room. Check the code, or ask the host to create a new room."
+                    : lookup === "error"
+                      ? "Couldn't reach the game server. Try again in a moment."
+                      : lookup === "ready"
+                        ? "Every franchise in this room is already taken."
+                        : "Enter the room code to see open franchises."
               }
             />
           </div>
@@ -137,7 +155,7 @@ const JoinRoomModal = ({ joinRoom, closeModal, account }) => {
             Cancel
           </button>
           <button
-            className="btn btn-gold"
+            className="btn btn-primary"
             onClick={handleJoinRoom}
             disabled={!canJoin}
           >

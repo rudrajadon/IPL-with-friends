@@ -110,9 +110,8 @@ const ResultsWaiting = ({ room, revealAt, roomState }) => {
       </header>
 
       <main className="rw-main">
-        <p className="eyebrow">The hammer has fallen</p>
         <h1 className="rw-title">
-          Counting the <span className="gold-text">points.</span>
+          Counting the <span>points.</span>
         </h1>
         <p className="rw-sub">
           Checking every squad against the rules and ranking the franchises.

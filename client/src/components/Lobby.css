@@ -4,9 +4,9 @@
 }
 
 .lobby-main {
-  max-width: 1200px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: clamp(24px, 5vh, 48px) var(--gutter) 48px;
+  padding: clamp(28px, 5vh, 48px) var(--gutter) 56px;
 }
 
 .lobby-head {
@@ -14,122 +14,90 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
 .lobby-title {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(2.6rem, 6vw, 4.4rem);
-  line-height: 0.95;
-  text-transform: uppercase;
-  margin: 12px 0 14px;
+  font-weight: 650;
+  font-size: clamp(2rem, 4.2vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0 0 10px;
 }
 
 .lobby-sub {
   margin: 0;
   color: var(--text-2);
-  font-size: 1rem;
+  font-size: 0.98rem;
   line-height: 1.6;
 }
 
 .lobby-sub strong {
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .lobby-count {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
 .lobby-count-value {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 3.4rem;
-  line-height: 0.9;
-  color: var(--text);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .lobby-count-value span {
   color: var(--text-3);
-  font-size: 0.55em;
 }
 
 .lobby-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
   align-items: start;
 }
 
-/* Franchise tiles */
 .franchise-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .franchise {
-  --team: #6ea0ff;
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
   padding: 18px;
-  min-height: 188px;
+  min-height: 176px;
   border-radius: var(--radius);
-  background:
-    radial-gradient(
-      120% 70% at 100% 0%,
-      color-mix(in srgb, var(--team) 16%, transparent),
-      transparent 65%
-    ),
-    rgba(12, 18, 40, 0.6);
+  background: var(--card);
   border: 1px solid var(--line);
-  overflow: hidden;
-  transition: border-color 0.25s ease, transform 0.25s ease;
-}
-
-.franchise::after {
-  content: "";
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  top: 0;
-  height: 2px;
-  border-radius: 0 0 2px 2px;
-  background: var(--team);
-  opacity: 0.55;
+  box-shadow: var(--shadow);
 }
 
 .franchise.is-available {
-  background: rgba(12, 18, 40, 0.35);
+  background: transparent;
+  box-shadow: none;
   border-style: dashed;
 }
 
-.franchise.is-available::after {
-  opacity: 0.15;
-}
-
 .franchise.is-available .team-logo {
-  opacity: 0.45;
-  filter: grayscale(0.6);
+  opacity: 0.35;
+  filter: grayscale(1);
 }
 
 .franchise.is-yours {
-  border-color: color-mix(in srgb, var(--team) 70%, transparent);
-  box-shadow:
-    0 20px 50px -24px var(--team),
-    inset 0 0 0 1px color-mix(in srgb, var(--team) 30%, transparent);
-}
-
-.franchise.is-yours::after {
-  opacity: 1;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset, var(--shadow);
 }
 
 .franchise-text {
@@ -141,15 +109,13 @@
 }
 
 .franchise-name {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 1.5rem;
-  letter-spacing: 0.03em;
-  line-height: 1;
+  font-weight: 650;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
 }
 
 .franchise-full {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--text-3);
   white-space: nowrap;
   overflow: hidden;
@@ -163,7 +129,7 @@
   gap: 8px;
   min-width: 0;
   width: 100%;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: var(--text-2);
 }
 
@@ -174,110 +140,91 @@
 }
 
 .franchise-avatar {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.64rem;
-  font-weight: 800;
+  font-size: 0.62rem;
+  font-weight: 600;
   color: var(--text);
-  background: color-mix(in srgb, var(--team) 35%, #111a33);
+  background: #1e293b;
   flex-shrink: 0;
 }
 
 .franchise-open {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.82rem;
   color: var(--text-3);
 }
 
 .franchise-you {
   display: inline-flex;
   align-items: center;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #1b1405;
-  background: var(--gold-grad);
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #bfdbfe;
+  background: var(--accent-soft);
 }
 
-/* Side column */
 .lobby-side {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   position: sticky;
-  top: 92px;
+  top: 88px;
 }
 
 .host-card {
-  padding: 22px;
+  padding: 20px;
   border-radius: var(--radius);
-  background:
-    radial-gradient(
-      120% 80% at 0% 0%,
-      rgba(247, 197, 72, 0.1),
-      transparent 60%
-    ),
-    rgba(12, 18, 40, 0.72);
+  background: var(--card);
   border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.host-card .eyebrow {
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .host-status {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  margin: 12px 0 18px;
-  font-size: 0.95rem;
+  margin: 10px 0 18px;
+  font-size: 0.92rem;
   line-height: 1.5;
   color: var(--text);
 }
 
 .host-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 8px;
+  width: 7px;
+  height: 7px;
+  margin-top: 7px;
   border-radius: 999px;
-  background: var(--gold);
+  background: var(--text-3);
   flex-shrink: 0;
-  animation: livePulseGold 1.8s ease-out infinite;
 }
 
 .host-dot.is-ready {
   background: var(--green);
-  animation: none;
-  box-shadow: 0 0 12px var(--green);
-}
-
-@keyframes livePulseGold {
-  0% {
-    box-shadow: 0 0 0 0 rgba(247, 197, 72, 0.5);
-  }
-  100% {
-    box-shadow: 0 0 0 9px rgba(247, 197, 72, 0);
-  }
 }
 
 .rules {
-  padding: 4px 4px 0;
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
 }
 
 .rules-title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-2);
-  margin: 0 0 6px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+  margin: 0 0 4px;
 }
 
 .rules-list {
@@ -290,8 +237,8 @@
 .rules-list li {
   counter-increment: rule;
   position: relative;
-  padding: 14px 0 14px 38px;
-  font-size: 0.88rem;
+  padding: 12px 0 12px 26px;
+  font-size: 0.86rem;
   line-height: 1.55;
   color: var(--text-2);
   border-bottom: 1px solid var(--line);
@@ -299,17 +246,17 @@
 
 .rules-list li:last-child {
   border-bottom: none;
+  padding-bottom: 0;
 }
 
 .rules-list li::before {
-  content: counter(rule, decimal-leading-zero);
+  content: counter(rule);
   position: absolute;
   left: 0;
-  top: 14px;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--gold);
+  top: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-3);
 }
 
 .rules-list strong {
@@ -339,25 +286,25 @@
 
 @media (max-width: 640px) {
   .lobby-main {
-    padding-top: 20px;
-    padding-bottom: calc(120px + var(--safe-bottom));
+    padding-top: 22px;
+    padding-bottom: calc(110px + var(--safe-bottom));
   }
 
   .lobby-head {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 22px;
+    gap: 14px;
+    margin-bottom: 20px;
   }
 
   .lobby-count {
     flex-direction: row;
     align-items: baseline;
-    gap: 10px;
+    gap: 8px;
   }
 
   .lobby-count-value {
-    font-size: 2.2rem;
+    font-size: 1.4rem;
   }
 
   .franchise-grid {
@@ -368,7 +315,7 @@
   .franchise {
     padding: 14px;
     gap: 10px;
-    min-height: 150px;
+    min-height: 148px;
   }
 
   .franchise .team-logo {
@@ -376,27 +323,17 @@
     height: 44px !important;
   }
 
-  .franchise-name {
-    font-size: 1.3rem;
-  }
-
-  .host-card {
-    padding: 18px;
-  }
-
-  /* The start button docks to the bottom of the screen */
   .lobby-dock {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 40;
-    padding: 14px 16px calc(14px + var(--safe-bottom));
-    background: linear-gradient(
-      180deg,
-      rgba(5, 8, 22, 0),
-      rgba(5, 8, 22, 0.92) 30%
-    );
+    padding: 12px 16px calc(12px + var(--safe-bottom));
+    background: rgba(5, 9, 20, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
   }
 
   .host-status {

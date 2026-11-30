@@ -13,26 +13,26 @@ const CLERK_PUBLISHABLE_KEY = process.env.REACT_APP_CLERK_PUBLISHABLE_KEY || "";
 const AUCTION_END_TRANSITION_MS = 1800;
 const CLERK_DARK_APPEARANCE = {
   variables: {
-    colorBackground: "#0b1229",
-    colorInputBackground: "#0f1834",
+    colorBackground: "#0b1120",
+    colorInputBackground: "#0f172a",
     colorInputText: "#eef2fb",
     colorText: "#eef2fb",
     colorTextSecondary: "#a9b3ca",
-    colorPrimary: "#f7c548",
-    colorTextOnPrimaryBackground: "#1b1405",
-    colorDanger: "#fb7185",
+    colorPrimary: "#3b82f6",
+    colorTextOnPrimaryBackground: "#ffffff",
+    colorDanger: "#f87171",
     borderRadius: "14px",
     fontFamily: "Inter, system-ui, sans-serif",
   },
   elements: {
     card: {
-      backgroundColor: "#0b1229",
+      backgroundColor: "#0b1120",
       border: "1px solid rgba(160, 175, 215, 0.24)",
       boxShadow: "0 40px 80px -20px rgba(0, 0, 0, 0.7)",
     },
     formButtonPrimary: {
-      background: "linear-gradient(135deg, #ffe08a 0%, #f7c548 45%, #f59e0b 100%)",
-      color: "#1b1405",
+      backgroundColor: "#3b82f6",
+      color: "#ffffff",
     },
     footerActionText: {
       color: "#a9b3ca",

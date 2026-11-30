@@ -385,12 +385,11 @@ const Lobby = ({ socket, room, initialRoomState }) => {
       <main className="lobby-main">
         <section className="lobby-head">
           <div>
-            <p className="eyebrow">Pre-auction</p>
             <h1 className="lobby-title">
               Auction room <span className="grad-text">lobby.</span>
             </h1>
             <p className="lobby-sub">
-              Share the code <strong className="gold-text">{roomCode}</strong>{" "}
+              Share the code <strong>{roomCode}</strong>{" "}
               with your friends. Each of you takes one franchise.
             </p>
           </div>
@@ -457,7 +456,7 @@ const Lobby = ({ socket, room, initialRoomState }) => {
               </p>
               <div className="lobby-dock">
                 <button
-                  className="btn btn-gold btn-block"
+                  className="btn btn-primary btn-block"
                   onClick={startAuction}
                   disabled={!canStartAuction || !isHost}
                 >
