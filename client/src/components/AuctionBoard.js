@@ -714,7 +714,7 @@ const AuctionBoard = ({ socket, room, initialRoomState }) => {
           <div className="war-modal">
             <img src={fileUrl("ipl.png")} alt="IPL" className="war-modal-logo" />
             <h3 className="war-modal-title">
-              Auction <span className="gold-text">ended</span>
+              Auction <span>ended</span>
             </h3>
             <p className="war-modal-sub">Final standings are being prepared.</p>
             <span className="pill">
@@ -744,7 +744,7 @@ const AuctionBoard = ({ socket, room, initialRoomState }) => {
                 />
                 <span className="stamp-player">{lotResultPopup.playerName}</span>
                 <span className="stamp-to">to {lotResultPopup.teamName}</span>
-                <span className="stamp-amount num gold-text">
+                <span className="stamp-amount num">
                   {formatCr(lotResultPopup.amount || 0)}
                 </span>
               </>
@@ -774,7 +774,7 @@ const AuctionBoard = ({ socket, room, initialRoomState }) => {
               Resumes from 00:{String(timeLeft ?? 15).padStart(2, "0")}
             </span>
             {isAdmin && (
-              <button onClick={resumeAuction} className="btn btn-gold btn-block">
+              <button onClick={resumeAuction} className="btn btn-primary btn-block">
                 Resume Auction
               </button>
             )}

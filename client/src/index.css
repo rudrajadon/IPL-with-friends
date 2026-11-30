@@ -4,38 +4,33 @@
 
 /* ==========================================================
    IPL with Friends: design tokens
-   Deep stadium navy, IPL blue to violet for the brand, and
-   trophy gold for money and the moments that matter.
+   Deep navy, one blue accent, white for numbers.
    ========================================================== */
 :root {
-  --bg: #050816;
-  --bg-raised: #0a1126;
-  --bg-sheet: #0b1229;
-  --surface: rgba(255, 255, 255, 0.035);
-  --surface-2: rgba(255, 255, 255, 0.06);
-  --surface-3: rgba(255, 255, 255, 0.09);
-  --line: rgba(160, 175, 215, 0.12);
-  --line-strong: rgba(160, 175, 215, 0.24);
+  --bg: #050914;
+  --card: #0b1120;
+  --card-2: #0f172a;
+  --hover: rgba(148, 163, 184, 0.06);
+  --line: rgba(148, 163, 184, 0.1);
+  --line-strong: rgba(148, 163, 184, 0.18);
 
-  --text: #eef2fb;
-  --text-2: #a9b3ca;
-  --text-3: #6d7892;
+  --text: #f1f5f9;
+  --text-2: #94a3b8;
+  --text-3: #64748b;
 
-  --blue: #5b8cff;
-  --violet: #a78bfa;
-  --gold: #f7c548;
-  --gold-deep: #f59e0b;
+  --accent: #3b82f6;
+  --accent-hover: #4b8ef8;
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --highlight: linear-gradient(90deg, #60a5fa, #a78bfa);
   --green: #34d399;
-  --red: #fb7185;
+  --red: #f87171;
 
-  --brand-grad: linear-gradient(92deg, #6ea0ff 0%, #a78bfa 100%);
-  --gold-grad: linear-gradient(135deg, #ffe08a 0%, #f7c548 45%, #f59e0b 100%);
-
-  --display: "Barlow Condensed", "Inter", system-ui, sans-serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --radius: 20px;
-  --radius-sm: 14px;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 24px 48px -28px rgba(0, 0, 0, 0.7);
   --gutter: clamp(16px, 4vw, 40px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -49,6 +44,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--sans);
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -59,43 +55,11 @@ body {
   min-height: 100dvh;
   background:
     radial-gradient(
-      1100px 600px at 12% -10%,
-      rgba(70, 110, 255, 0.2),
-      transparent 60%
-    ),
-    radial-gradient(
-      900px 520px at 100% 0%,
-      rgba(150, 110, 255, 0.16),
-      transparent 60%
-    ),
-    radial-gradient(
-      900px 500px at 50% 120%,
-      rgba(247, 197, 72, 0.06),
-      transparent 60%
+      900px 420px at 50% -120px,
+      rgba(59, 130, 246, 0.12),
+      transparent 70%
     ),
     var(--bg);
-  background-attachment: fixed;
-}
-
-/* Faint mown-pitch stripes behind everything */
-#root::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.012) 0 80px,
-    transparent 80px 160px
-  );
-  mask-image: linear-gradient(180deg, #000 0%, transparent 75%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 75%);
-  z-index: 0;
-}
-
-#root > * {
-  position: relative;
-  z-index: 1;
 }
 
 button {
@@ -103,12 +67,13 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .num {
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 /* ---------- Brand ---------- */
@@ -120,7 +85,7 @@ button {
 }
 
 .brand-logo {
-  height: 40px;
+  height: 36px;
   width: auto;
   object-fit: contain;
   flex-shrink: 0;
@@ -128,40 +93,29 @@ button {
 
 .brand-divider {
   width: 1px;
-  height: 22px;
+  height: 18px;
   background: var(--line-strong);
 }
 
 .brand-label {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.9rem;
+  font-weight: 500;
   color: var(--text-2);
   white-space: nowrap;
 }
 
 .grad-text {
-  background: var(--brand-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.gold-text {
-  background: var(--gold-grad);
+  background: var(--highlight);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .eyebrow {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-3);
+  margin: 0;
 }
 
 /* ---------- Top bar ---------- */
@@ -173,15 +127,11 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 68px;
+  height: 64px;
   padding: 0 var(--gutter);
-  background: linear-gradient(
-    180deg,
-    rgba(5, 8, 22, 0.92),
-    rgba(5, 8, 22, 0.72)
-  );
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  background: rgba(5, 9, 20, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -198,25 +148,24 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 52px;
-  padding: 0 22px;
+  min-height: 48px;
+  padding: 0 20px;
   border-radius: var(--radius-sm);
-  font-size: 0.98rem;
-  font-weight: 650;
-  letter-spacing: 0.005em;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   border: 1px solid transparent;
   cursor: pointer;
   user-select: none;
   transition:
-    transform 0.18s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    opacity 0.2s ease;
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(1px) scale(0.99);
+  transform: translateY(1px);
 }
 
 .btn:disabled {
@@ -228,77 +177,59 @@ button {
   width: 100%;
 }
 
-.btn-gold {
-  background: var(--gold-grad);
-  color: #1b1405;
-  box-shadow:
-    0 10px 30px -10px rgba(247, 180, 50, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-.btn-gold:hover:not(:disabled) {
-  box-shadow:
-    0 14px 36px -10px rgba(247, 180, 50, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  transform: translateY(-1px);
-}
-
-.btn-blue {
-  background: linear-gradient(135deg, #5b8cff, #4466f0);
+.btn-primary {
+  background: var(--accent);
   color: #fff;
-  box-shadow:
-    0 10px 30px -12px rgba(80, 120, 255, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
-.btn-blue:hover:not(:disabled) {
-  transform: translateY(-1px);
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
 }
 
 .btn-ghost {
-  background: var(--surface-2);
-  border-color: var(--line);
+  background: transparent;
+  border-color: var(--line-strong);
   color: var(--text);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--surface-3);
-  border-color: var(--line-strong);
+  background: var(--hover);
 }
 
 .btn-sm {
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 14px;
-  border-radius: 11px;
+  border-radius: 10px;
   font-size: 0.85rem;
 }
 
 .btn-danger {
-  background: rgba(251, 113, 133, 0.1);
-  border-color: rgba(251, 113, 133, 0.3);
-  color: #fecdd3;
+  background: transparent;
+  border-color: rgba(248, 113, 113, 0.28);
+  color: #fca5a5;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: rgba(251, 113, 133, 0.18);
+  background: rgba(248, 113, 113, 0.08);
 }
 
 .icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  background: var(--surface-2);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: transparent;
   border: 1px solid var(--line);
   color: var(--text-2);
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .icon-btn:hover {
-  background: var(--surface-3);
+  background: var(--hover);
   color: var(--text);
 }
 
@@ -307,13 +238,12 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: var(--hover);
   color: var(--text-2);
   white-space: nowrap;
 }
@@ -322,37 +252,32 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 38px;
-  padding: 0 12px 0 14px;
-  border-radius: 11px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
   color: var(--text);
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: background 0.15s ease;
 }
 
 .code-pill:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-3);
+  background: var(--hover);
 }
 
 .code-pill-label {
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--text-3);
 }
 
 .code-pill-value {
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-weight: 700;
-  font-size: 0.92rem;
-  letter-spacing: 0.16em;
-  color: var(--gold);
-  min-width: 6.4ch;
-  text-align: left;
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  min-width: 6.2ch;
 }
 
 .code-pill svg {
@@ -360,30 +285,16 @@ button {
 }
 
 .live-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
-  background: #ff4d5e;
-  box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.6);
-  animation: livePulse 1.6s ease-out infinite;
-}
-
-@keyframes livePulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 10px rgba(255, 77, 94, 0);
-  }
+  background: #ef4444;
 }
 
 /* ---------- Team logo ---------- */
 .team-logo {
   object-fit: contain;
   flex-shrink: 0;
-  /* a soft halo keeps dark logos (MI, DD) readable on navy */
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.35))
-    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
 
 .team-logo-fallback {
@@ -391,9 +302,9 @@ button {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--team) 22%, transparent);
-  color: var(--team);
-  font-weight: 800;
+  background: var(--card-2);
+  color: var(--text-2);
+  font-weight: 700;
   font-size: 0.7rem;
 }
 
@@ -406,30 +317,22 @@ button {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(3, 6, 16, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  animation: overlayIn 0.2s ease-out;
+  background: rgba(2, 6, 16, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: overlayIn 0.18s ease-out;
 }
 
 .sheet {
   position: relative;
-  width: min(480px, 100%);
+  width: min(460px, 100%);
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
-  background:
-    radial-gradient(
-      120% 60% at 50% 0%,
-      rgba(91, 140, 255, 0.12),
-      transparent 70%
-    ),
-    var(--bg-sheet);
+  background: var(--card);
   border: 1px solid var(--line-strong);
-  border-radius: 26px;
-  box-shadow:
-    0 40px 80px -20px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  animation: sheetIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 20px;
+  box-shadow: 0 32px 64px -24px rgba(0, 0, 0, 0.8);
+  animation: sheetIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sheet-handle {
@@ -441,27 +344,26 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 26px 26px 6px;
+  padding: 24px 24px 4px;
 }
 
 .sheet-title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.9rem;
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  margin: 6px 0 0;
+  font-weight: 650;
+  font-size: 1.35rem;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0;
 }
 
 .sheet-sub {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   color: var(--text-2);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .sheet-body {
-  padding: 18px 26px 8px;
+  padding: 18px 24px 4px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -470,7 +372,7 @@ button {
 .sheet-foot {
   display: flex;
   gap: 10px;
-  padding: 18px 26px 26px;
+  padding: 20px 24px 24px;
 }
 
 .sheet-foot .btn {
@@ -479,39 +381,39 @@ button {
 
 .field-label {
   display: block;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--text-2);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .signed-as {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--card-2);
   border: 1px solid var(--line);
 }
 
 .signed-as-avatar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 0.85rem;
-  color: #1b1405;
-  background: var(--gold-grad);
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--text);
+  background: #1e293b;
   flex-shrink: 0;
 }
 
 .signed-as-name {
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 550;
+  font-size: 0.92rem;
 }
 
 .signed-as-meta {
@@ -521,20 +423,20 @@ button {
 
 .code-input {
   width: 100%;
-  height: 60px;
+  height: 52px;
   border-radius: var(--radius-sm);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--card-2);
   border: 1px solid var(--line-strong);
-  color: var(--gold);
+  color: var(--text);
   text-align: center;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: 0.5em;
-  padding-left: 0.5em;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  padding-left: 0.4em;
   text-transform: uppercase;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .code-input::placeholder {
@@ -543,62 +445,86 @@ button {
 }
 
 .code-input:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 4px rgba(247, 197, 72, 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 /* Team picker */
 .team-picker {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .team-pick {
-  --team: #6ea0ff;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   padding: 14px 6px 10px;
-  border-radius: 16px;
-  background: var(--surface);
+  border-radius: var(--radius-sm);
+  background: var(--card-2);
   border: 1px solid var(--line);
   color: var(--text-2);
   cursor: pointer;
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    transform 0.18s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .team-pick:hover {
-  background: var(--surface-2);
-  transform: translateY(-2px);
+  border-color: var(--line-strong);
 }
 
 .team-pick.is-selected {
-  border-color: var(--team);
-  background: color-mix(in srgb, var(--team) 14%, transparent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--text);
-  box-shadow: 0 10px 30px -14px var(--team);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.team-pick .team-logo {
+  width: 40px !important;
+  height: 40px !important;
 }
 
 .team-pick-name {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  font-size: 0.82rem;
 }
 
 .picker-empty {
-  padding: 22px 16px;
-  border-radius: 16px;
+  padding: 18px 16px;
+  border-radius: var(--radius-sm);
   border: 1px dashed var(--line-strong);
-  color: var(--text-3);
-  font-size: 0.88rem;
+  color: var(--text-2);
+  font-size: 0.86rem;
+  line-height: 1.5;
   text-align: center;
+}
+
+.screen-loading {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--text);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes overlayIn {
@@ -613,7 +539,7 @@ button {
 @keyframes sheetIn {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.97);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -640,19 +566,19 @@ button {
   .overlay.as-sheet .sheet {
     width: 100%;
     max-height: 92dvh;
-    border-radius: 26px 26px 0 0;
+    border-radius: 20px 20px 0 0;
     border-bottom: none;
     padding-bottom: var(--safe-bottom);
-    animation: sheetUp 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: sheetUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .overlay.as-sheet .sheet-handle {
     display: block;
-    width: 40px;
+    width: 36px;
     height: 4px;
     border-radius: 999px;
     background: var(--line-strong);
-    margin: 10px auto 0;
+    margin: 8px auto 0;
   }
 
   .sheet-head {
@@ -667,29 +593,12 @@ button {
     padding: 16px 20px 20px;
   }
 
-  .sheet-title {
-    font-size: 1.65rem;
-  }
-
-  .team-picker {
-    gap: 8px;
-  }
-
-  .team-pick {
-    padding: 12px 4px 8px;
-  }
-
   .brand-logo {
-    height: 34px;
-  }
-
-  .brand-label {
-    font-size: 0.82rem;
-    letter-spacing: 0.14em;
+    height: 32px;
   }
 
   .topbar {
-    height: 60px;
+    height: 58px;
   }
 }
 
@@ -699,32 +608,5 @@ button {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-.screen-loading {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--text-2);
-  font-size: 0.95rem;
-}
-
-.screen-loading .spinner,
-.spinner {
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  border: 2px solid var(--line-strong);
-  border-top-color: var(--gold);
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }

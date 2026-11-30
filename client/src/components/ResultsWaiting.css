@@ -7,8 +7,9 @@
 
 .rw-code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  color: var(--gold);
-  letter-spacing: 0.14em;
+  color: var(--text);
+  letter-spacing: 0.08em;
+  font-weight: 600;
 }
 
 .rw-main {
@@ -22,50 +23,28 @@
 }
 
 .rw-title {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(2.8rem, 8vw, 5.2rem);
-  line-height: 0.95;
-  text-transform: uppercase;
-  margin: 14px 0 16px;
+  font-weight: 650;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  margin: 0 0 12px;
 }
 
 .rw-sub {
-  max-width: 30rem;
+  max-width: 28rem;
   margin: 0 0 40px;
   color: var(--text-2);
-  font-size: 1rem;
+  font-size: 0.98rem;
   line-height: 1.6;
 }
 
 .rw-ring {
   position: relative;
-  width: 200px;
-  height: 200px;
-}
-
-.rw-ring::before {
-  content: "";
-  position: absolute;
-  inset: -30px;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle,
-    rgba(247, 197, 72, 0.16),
-    transparent 65%
-  );
-  animation: rwGlow 2.4s ease-in-out infinite;
-}
-
-@keyframes rwGlow {
-  50% {
-    opacity: 0.5;
-    transform: scale(0.94);
-  }
+  width: 168px;
+  height: 168px;
 }
 
 .rw-ring svg {
-  position: relative;
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
@@ -73,17 +52,16 @@
 
 .rw-ring-track {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.07);
-  stroke-width: 6;
+  stroke: rgba(148, 163, 184, 0.1);
+  stroke-width: 4;
 }
 
 .rw-ring-fill {
   fill: none;
-  stroke: var(--gold);
-  stroke-width: 6;
+  stroke: var(--accent);
+  stroke-width: 4;
   stroke-linecap: round;
   transition: stroke-dashoffset 1s linear;
-  filter: drop-shadow(0 0 8px rgba(247, 197, 72, 0.5));
 }
 
 .rw-ring-text {
@@ -96,27 +74,14 @@
 }
 
 .rw-ring-value {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 4.4rem;
+  font-weight: 600;
+  font-size: 3rem;
   line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .rw-ring-unit {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
   color: var(--text-3);
-}
-
-@media (max-width: 640px) {
-  .rw-ring {
-    width: 170px;
-    height: 170px;
-  }
-
-  .rw-ring-value {
-    font-size: 3.6rem;
-  }
+  margin-top: 4px;
 }

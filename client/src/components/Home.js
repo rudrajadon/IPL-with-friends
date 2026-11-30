@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import { SignInButton, SignUpButton, UserButton } from "@clerk/clerk-react";
 import CreateRoomModal from "./CreateRoomModal";
 import JoinRoomModal from "./JoinRoomModal";
-import { API_BASE_URL } from "../config";
-import { Brand, TeamLogo } from "../ui";
+import { API_BASE_URL, fileUrl } from "../config";
+import { Brand } from "../ui";
 import "./Home.css";
 
 const Home = ({
@@ -82,7 +82,7 @@ const Home = ({
       )}
 
       <header className="topbar home-topbar">
-        <Brand label="Auction" />
+        <Brand label="Auction Control Center" />
         <div className="topbar-right">
           {account?.playerId && (
             <div className="home-user">
@@ -94,11 +94,7 @@ const Home = ({
 
       <main className="home-main">
         <section className="home-hero">
-          <span className="pill home-kicker">
-            <span className="live-dot" aria-hidden="true" />
-            Live auction with your friends
-          </span>
-
+          <img src={fileUrl("ipl.png")} alt="IPL" className="home-ipl" />
           <h1 className="home-title">
             Build your dream <span className="grad-text">IPL&nbsp;squad.</span>
           </h1>
@@ -106,16 +102,14 @@ const Home = ({
           <p className="home-sub">
             Create a private room, pick your franchise and outbid your friends
             in a real-time auction. Every rupee of your{" "}
-            <span className="gold-text home-sub-strong">₹100 Cr</span> purse
+            <span className="home-sub-strong">₹100 Cr</span> purse
             counts.
           </p>
-
         </section>
 
         <section className="home-panel">
           {!account?.playerId ? (
             <div className="home-auth">
-              <p className="eyebrow">Account</p>
               <h2 className="home-panel-title">
                 {authMode === "login" ? "Log in to play" : "Create your account"}
               </h2>
@@ -155,11 +149,11 @@ const Home = ({
                   !clerkSignedIn &&
                   (authMode === "login" ? (
                     <SignInButton mode="modal">
-                      <button className="btn btn-gold btn-block">Sign in</button>
+                      <button className="btn btn-primary btn-block">Sign in</button>
                     </SignInButton>
                   ) : (
                     <SignUpButton mode="modal">
-                      <button className="btn btn-gold btn-block">
+                      <button className="btn btn-primary btn-block">
                         Create account
                       </button>
                     </SignUpButton>
@@ -174,7 +168,6 @@ const Home = ({
             </div>
           ) : (
             <div className="home-actions">
-              <p className="eyebrow">Ready when you are</p>
               <h2 className="home-panel-title">
                 {firstName ? `Welcome, ${firstName}` : "Welcome back"}
               </h2>
@@ -183,7 +176,7 @@ const Home = ({
               </p>
               <div className="home-buttons">
                 <button
-                  className="btn btn-gold btn-block"
+                  className="btn btn-primary btn-block"
                   onClick={() => setShowCreateModal(true)}
                 >
                   Create Room
@@ -232,17 +225,6 @@ const Home = ({
           </li>
         </ol>
       </main>
-
-      {teams.length > 0 && (
-        <footer className="home-franchises">
-          <p className="eyebrow">Eight franchises · ₹100 Cr each</p>
-          <div className="home-logos">
-            {teams.map((team) => (
-              <TeamLogo key={team.id} team={team} size={44} />
-            ))}
-          </div>
-        </footer>
-      )}
     </div>
   );
 };
