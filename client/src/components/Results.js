@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { audioUrl, fileUrl } from "../config";
 import "./Results.css";
-import { Brand, CloseIcon, TeamLogo, teamFullName, teamStyle } from "../ui";
 
 const WINNER_POPUP_DELAY_MS = 0;
 
@@ -52,7 +51,7 @@ const installGlobalAudioUnlock = () => {
 };
 
 const formatCr = (amount = 0) =>
-  `₹${(Number(amount || 0) / 10000000).toFixed(2)} Cr`;
+  `₹ ${(Number(amount || 0) / 10000000).toFixed(2)} Cr`;
 
 const getNormalizedRole = (role = "") => String(role || "").toLowerCase();
 
@@ -328,38 +327,33 @@ const Results = ({ room, initialRoomState }) => {
     setSelectedTeam(fresh);
   }, [processed.rankedTeams, selectedTeam]);
 
-  const roomCode = (room || "").toUpperCase();
-
   return (
-    <div className="res">
+    <div className="results-page">
       {showWinnerPopup && !winnerPopupClosed && winner && (
-        <div className="overlay winner-overlay">
-          <div
-            className={`winner-card ${winnerRevealed ? "is-revealed" : ""}`}
-            style={teamStyle(winner)}
-          >
-            <div className="winner-rays" aria-hidden="true" />
+        <div className="winner-popup-overlay">
+          <div className="winner-popup-card">
             <button
-              className="icon-btn winner-popup-close"
+              className="winner-popup-close"
               onClick={(e) => {
                 e.stopPropagation();
                 setWinnerPopupClosed(true);
               }}
               aria-label="Close winner popup"
             >
-              <CloseIcon />
+              ×
             </button>
-            <div className="winner-body">
+            <div className="winner-popup-body">
               <div
-                className={`winner-phase ${winnerRevealed ? "is-hidden" : "is-visible"}`}
+                className={`winner-popup-phase winner-popup-ready-wrap ${
+                  winnerRevealed ? "is-hidden" : "is-visible"
+                }`}
               >
-                <img src={fileUrl("ipl.png")} alt="IPL" className="winner-ipl" />
-                <h2 className="winner-title">
-                  Results are <span className="gold-text">in.</span>
-                </h2>
-                <p className="winner-sub">Tap below to reveal the champion.</p>
+                <div className="winner-popup-title">Results Ready</div>
+                <div className="winner-popup-subtitle">
+                  Tap below to reveal the champion
+                </div>
                 <button
-                  className="btn btn-gold btn-block winner-popup-rankings-btn"
+                  className="winner-popup-rankings-btn"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleRevealWinner();
@@ -370,16 +364,37 @@ const Results = ({ room, initialRoomState }) => {
               </div>
 
               <div
-                className={`winner-phase ${winnerRevealed ? "is-visible" : "is-hidden"}`}
+                className={`winner-popup-phase winner-popup-reveal-wrap ${
+                  winnerRevealed ? "is-visible" : "is-hidden"
+                }`}
               >
-                <p className="eyebrow winner-eyebrow">Champions of the auction</p>
-                <TeamLogo team={winner} size={150} className="winner-logo" />
-                <h2 className="winner-team">{teamFullName(winner)}</h2>
-                <p className="winner-points num">
-                  <span className="gold-text">{winner.points || 0}</span> pts
-                </p>
+                <div className="winner-popup-title">Winner!</div>
+                <div className="winner-popup-subtitle">
+                  Champions of the Auction
+                </div>
+                <div className="winner-popup-logo-wrap">
+                  <img
+                    src={
+                      winner.logo ? fileUrl(winner.logo) : fileUrl("ipl.png")
+                    }
+                    alt={`${winner.name} logo`}
+                    className="winner-popup-logo"
+                    onError={(e) => {
+                      if (!e.currentTarget.dataset.fallbackTried) {
+                        e.currentTarget.dataset.fallbackTried = "true";
+                        e.currentTarget.src = winner.logo
+                          ? `/logos/${winner.logo}`
+                          : fileUrl("ipl.png");
+                      }
+                    }}
+                  />
+                </div>
+                <div className="winner-popup-team">{winner.name}</div>
+                <div className="winner-popup-points">
+                  {winner.points || 0} pts
+                </div>
                 <button
-                  className="btn btn-ghost btn-block winner-popup-rankings-btn"
+                  className="winner-popup-rankings-btn"
                   onClick={(e) => {
                     e.stopPropagation();
                     setWinnerPopupClosed(true);
@@ -393,195 +408,151 @@ const Results = ({ room, initialRoomState }) => {
         </div>
       )}
 
-      <header className="topbar">
-        <Brand label="Results" />
-        <button className="btn btn-ghost btn-sm" onClick={handleBackToHome}>
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path
-              d="M15 6l-6 6 6 6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
+      <div className="results-card">
+        <div className="results-header">
+          <button className="results-back-btn" onClick={handleBackToHome}>
+            ← Back to Home
+          </button>
+          <div className="results-brand-row">
+            <img
+              src={fileUrl("ipl.png")}
+              alt="IPL"
+              className="results-brand-logo"
             />
-          </svg>
-          Back to Home
-        </button>
-      </header>
-
-      <main className="res-main">
-        <section className="res-head">
-          <p className="eyebrow">
-            Room <span className="res-code">{roomCode}</span>
-          </p>
-          <h1 className="res-title">
-            Auction <span className="grad-text">results.</span>
-          </h1>
-        </section>
-
-        {winner ? (
-          <section className="res-champion" style={teamStyle(winner)}>
-            <TeamLogo team={winner} size={96} />
-            <div className="res-champion-text">
-              <span className="eyebrow">Champion</span>
-              <span className="res-champion-name">{teamFullName(winner)}</span>
-              <span className="res-champion-meta num">
-                {(winner.players || []).length} players ·{" "}
-                {formatCr(winner.purse || 0)} left
-              </span>
-            </div>
-            <div className="res-champion-pts">
-              <span className="num gold-text">{winner.points || 0}</span>
-              <small>points</small>
-            </div>
-          </section>
-        ) : (
-          <section className="res-champion is-empty">
-            <div className="res-champion-text">
-              <span className="eyebrow">No champion</span>
-              <span className="res-champion-name">No team qualified</span>
-              <span className="res-champion-meta">
-                Every squad missed at least one rule.
-              </span>
-            </div>
-          </section>
-        )}
-
-        <section className="res-table" aria-label="Final standings">
-          <div className="res-row res-row-head" aria-hidden="true">
-            <span>#</span>
-            <span>Franchise</span>
-            <span>Status</span>
-            <span className="ta-r">Points</span>
-            <span className="ta-r">Players</span>
-            <span className="ta-r">Purse left</span>
-            <span>Notes</span>
+            <span className="results-brand-text">Auction Control Center</span>
           </div>
-          {processed.rankedTeams.map((team) => {
-            const isQualified = team._evaluation.isQualified;
-            const rank = isQualified
-              ? processed.qualified.findIndex((t) => t.id === team.id) + 1
-              : null;
+          <p className="results-room">Room: {(room || "").toUpperCase()}</p>
+          <h1 className="results-title">
+            Auction <span className="results-title-highlight">Results</span>
+          </h1>
+          {winner ? (
+            <p className="results-winner">Winner: {winner.name}</p>
+          ) : (
+            <p className="results-winner">No qualified winner</p>
+          )}
+        </div>
 
-            return (
-              <button
-                key={team.id}
-                className={`res-row ${rank === 1 ? "is-first" : ""} ${!isQualified ? "is-dq" : ""}`}
-                style={teamStyle(team)}
-                onClick={() => setSelectedTeam(team)}
-                title="View squad"
-              >
-                <span className="res-rank num">{isQualified ? rank : "DQ"}</span>
-                <span className="res-team">
-                  <TeamLogo team={team} size={36} />
-                  <span className="res-team-text">
-                    <span className="res-team-name">{team.name}</span>
-                    <span className="res-team-full">{teamFullName(team)}</span>
-                  </span>
-                </span>
-                <span className="res-status">
-                  <span
-                    className={`status-chip ${isQualified ? "is-ok" : "is-dq"}`}
+        <div className="results-table-wrap">
+          <table className="results-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Team</th>
+                <th>Status</th>
+                <th>Points</th>
+                <th>Players</th>
+                <th>Purse Left</th>
+                <th>Failed Rules</th>
+              </tr>
+            </thead>
+            <tbody>
+              {processed.rankedTeams.map((team, index) => {
+                const isQualified = team._evaluation.isQualified;
+                const rank = isQualified
+                  ? processed.qualified.findIndex((t) => t.id === team.id) + 1
+                  : null;
+
+                return (
+                  <tr
+                    key={team.id}
+                    className={`${index === 0 && isQualified ? "first-place" : ""} ${!isQualified ? "disqualified-row" : ""} results-row-clickable`}
+                    onClick={() => setSelectedTeam(team)}
+                    title="Click to view squad"
                   >
-                    {isQualified ? "Qualified" : "Disqualified"}
-                  </span>
-                </span>
-                <span className="res-pts num ta-r">
-                  {team.points || 0}
-                  <small> pts</small>
-                </span>
-                <span className="res-players num ta-r">
-                  {(team.players || []).length}
-                  <small> players</small>
-                </span>
-                <span className="res-purse num ta-r">
-                  {formatCr(team.purse || 0)}
-                  <small> left</small>
-                </span>
-                <span className="res-notes">
-                  {isQualified
-                    ? "View squad"
-                    : `Missed: ${team._evaluation.failures.join(", ")}`}
-                </span>
-              </button>
-            );
-          })}
-        </section>
-      </main>
+                    <td>{isQualified ? `#${rank}` : "DQ"}</td>
+                    <td>
+                      <span className="team-clickable-name">{team.name}</span>
+                    </td>
+                    <td>
+                      {isQualified ? (
+                        <span className="status-chip qualified">Qualified</span>
+                      ) : (
+                        <span className="status-chip disqualified">
+                          Disqualified
+                        </span>
+                      )}
+                    </td>
+                    <td>{team.points || 0}</td>
+                    <td>{(team.players || []).length}</td>
+                    <td>{formatCr(team.purse || 0)}</td>
+                    <td className="failed-rules-cell">
+                      {isQualified ? "—" : team._evaluation.failures.join(", ")}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       {selectedTeam && (
-        <div className="overlay as-sheet" onClick={closeSquadModal}>
+        <div className="squad-modal-overlay" onClick={closeSquadModal}>
           <div
-            className="sheet squad-sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="squad-title"
+            className="squad-modal-card"
             onClick={(e) => e.stopPropagation()}
-            style={teamStyle(selectedTeam)}
           >
-            <div className="sheet-handle" aria-hidden="true" />
-            <div className="sheet-head squad-head">
-              <div className="squad-head-main">
-                <TeamLogo team={selectedTeam} size={56} />
-                <div>
-                  <h3 id="squad-title" className="sheet-title">
-                    {selectedTeam.name} squad
-                  </h3>
-                  <p className="sheet-sub num">
-                    {(selectedTeam.players || []).length} players ·{" "}
-                    {selectedTeam.points || 0} pts ·{" "}
-                    {formatCr(selectedTeam.purse || 0)} left
-                  </p>
-                </div>
+            <button
+              className="squad-modal-close"
+              onClick={closeSquadModal}
+              aria-label="Close squad details"
+            >
+              ×
+            </button>
+            <div className="squad-modal-header">
+              <div>
+                <h3 className="squad-modal-title">{selectedTeam.name} Squad</h3>
+                <p className="squad-modal-subtitle">
+                  {(selectedTeam.players || []).length} players •{" "}
+                  {selectedTeam.points || 0} pts •{" "}
+                  {formatCr(selectedTeam.purse || 0)}
+                </p>
               </div>
-              <button
-                className="icon-btn"
-                onClick={closeSquadModal}
-                aria-label="Close squad details"
-              >
-                <CloseIcon />
-              </button>
+              {selectedTeam.logo && (
+                <img
+                  src={fileUrl(selectedTeam.logo)}
+                  alt={`${selectedTeam.name} logo`}
+                  className="squad-modal-team-logo"
+                  onError={(e) => {
+                    if (!e.currentTarget.dataset.fallbackTried) {
+                      e.currentTarget.dataset.fallbackTried = "true";
+                      e.currentTarget.src = `/logos/${selectedTeam.logo}`;
+                    }
+                  }}
+                />
+              )}
             </div>
 
-            <div className="squad-list">
+            <div className="squad-list-wrap">
               {(selectedTeam.players || []).length === 0 ? (
-                <div className="picker-empty">No players purchased.</div>
+                <div className="squad-empty">No players purchased.</div>
               ) : (
-                <>
-                  <div className="squad-item squad-item-head" aria-hidden="true">
-                    <span>#</span>
-                    <span>Player</span>
-                    <span>Role</span>
-                    <span>Country</span>
-                    <span className="ta-r">Price</span>
-                    <span className="ta-r">Pts</span>
-                  </div>
-                  {(selectedTeam.players || []).map((player, idx) => (
-                    <div
-                      key={`${player.player_id || player.player_name}-${idx}`}
-                      className="squad-item"
-                    >
-                      <span className="squad-no num">{idx + 1}</span>
-                      <span className="squad-name">
-                        {player.player_name || "Unknown"}
-                        <span className="squad-sub">
-                          {player.role || "—"} ·{" "}
-                          {player.country || player.nationality || "—"}
-                        </span>
-                      </span>
-                      <span className="squad-role">{player.role || "—"}</span>
-                      <span className="squad-country">
-                        {player.country || player.nationality || "—"}
-                      </span>
-                      <span className="squad-price num ta-r">
-                        {formatCr(player.soldPrice || 0)}
-                      </span>
-                      <span className="squad-pts num ta-r">
-                        {player.points || 0}
-                      </span>
-                    </div>
-                  ))}
-                </>
+                <table className="squad-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Player</th>
+                      <th>Role</th>
+                      <th>Country</th>
+                      <th>Price</th>
+                      <th>Pts</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(selectedTeam.players || []).map((player, idx) => (
+                      <tr
+                        key={`${player.player_id || player.player_name}-${idx}`}
+                      >
+                        <td>{idx + 1}</td>
+                        <td>{player.player_name || "Unknown"}</td>
+                        <td>{player.role || "—"}</td>
+                        <td>{player.country || player.nationality || "—"}</td>
+                        <td>{formatCr(player.soldPrice || 0)}</td>
+                        <td>{player.points || 0}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               )}
             </div>
           </div>

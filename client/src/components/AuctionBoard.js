@@ -1,12 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import { audioUrl, fileUrl } from "../config";
-import {
-  Brand,
-  CopyIcon,
-  TeamLogo,
-  isPlaceholderImage,
-  teamStyle,
-} from "../ui";
 import "./AuctionRoom.css";
 
 const installGlobalAudioUnlock = () => {
@@ -108,7 +101,7 @@ const AuctionBoard = ({ socket, room, initialRoomState }) => {
   };
 
   function formatCr(amount = 0) {
-    return `₹${(Number(amount || 0) / 10000000).toFixed(2)} Cr`;
+    return `₹ ${(amount / 10000000).toFixed(2)} Cr`;
   }
 
   useEffect(() => {
@@ -510,12 +503,7 @@ const AuctionBoard = ({ socket, room, initialRoomState }) => {
   };
 
   if (!roomState) {
-    return (
-      <div className="screen-loading">
-        <span className="spinner" aria-hidden="true" />
-        Entering the war room
-      </div>
-    );
+    return <div>Loading...</div>;
   }
 
   const isAdmin = roomState?.admin === socket.id;
@@ -558,6 +546,7 @@ const AuctionBoard = ({ socket, room, initialRoomState }) => {
           ]
         : [];
   const displayedRecentBids = [...visibleRecentBids].slice(-5).reverse();
+  const emptyRecentBidSlots = Math.max(0, 5 - displayedRecentBids.length);
   const timerPercent =
     timeLeft !== null ? Math.min(100, Math.max(0, (timeLeft / 15) * 100)) : 0;
 
@@ -636,468 +625,459 @@ const AuctionBoard = ({ socket, room, initialRoomState }) => {
     return "role-dot batsman";
   };
 
-  const roleKey = getRoleDotClass(currentPlayer?.role).replace("role-dot ", "");
-  const showPhoto = Boolean(playerImageRaw) && !isPlaceholderImage(playerImageRaw);
-  const timerState = isPaused
-    ? "paused"
-    : timeLeft !== null && timeLeft <= 5
-      ? "danger"
-      : timeLeft !== null && timeLeft <= 10
-        ? "warning"
-        : "";
-  const RING_RADIUS = 52;
-  const ringCircumference = 2 * Math.PI * RING_RADIUS;
-  const lotNumber = Number(roomState?.currentPlayerIndex);
-  const myPlayers = myTeam?.players || [];
-
-  const renderBidButtons = () => {
-    if (hasCompletedSquad) {
-      return (
-        <div className="bid-note is-done">
-          Squad complete. You&apos;re sitting the rest of this one out.
-        </div>
-      );
-    }
-    if (hasReachedForeignLimit) {
-      return (
-        <div className="bid-note is-warn">
-          Overseas limit reached. You can only buy 6 overseas players.
-        </div>
-      );
-    }
-    if (hasActiveBid) {
-      return (
-        <>
-          <button
-            className="bid-btn"
-            onClick={() => placeBid(nextBid25)}
-            disabled={!canBid25}
-          >
-            <span className="bid-btn-inc">+25 L</span>
-            <span className="bid-btn-to num">{formatCr(nextBid25)}</span>
-          </button>
-          <button
-            className="bid-btn"
-            onClick={() => placeBid(nextBid50)}
-            disabled={!canBid50}
-          >
-            <span className="bid-btn-inc">+50 L</span>
-            <span className="bid-btn-to num">{formatCr(nextBid50)}</span>
-          </button>
-          <button
-            className="bid-btn is-primary"
-            onClick={() => placeBid(nextBid100)}
-            disabled={!canBid100}
-          >
-            <span className="bid-btn-inc">+1 Cr</span>
-            <span className="bid-btn-to num">{formatCr(nextBid100)}</span>
-          </button>
-        </>
-      );
-    }
-    return (
-      <button
-        className="bid-btn is-primary is-opening"
-        onClick={placeOpeningBid}
-        disabled={!canPlaceOpeningBid}
-      >
-        <span className="bid-btn-inc">Bid</span>
-        <span className="bid-btn-to num">at {formatCr(openingAmount)}</span>
-      </button>
-    );
-  };
-
   return (
-    <div className={`war ${isPaused ? "is-paused" : ""}`}>
+    <div className="auction-page">
       {roomState?.phase === "ended" && (
-        <div className="overlay war-overlay">
-          <div className="war-modal">
-            <img src={fileUrl("ipl.png")} alt="IPL" className="war-modal-logo" />
-            <h3 className="war-modal-title">
-              Auction <span className="gold-text">ended</span>
-            </h3>
-            <p className="war-modal-sub">Final standings are being prepared.</p>
-            <span className="pill">
-              <span className="spinner" aria-hidden="true" />
-              Heading to results
-            </span>
+        <div className="auction-ended-overlay">
+          <div className="auction-ended-modal">
+            <div className="auction-ended-brand-row">
+              <img
+                src={fileUrl("ipl.png")}
+                alt="IPL"
+                className="auction-ended-logo"
+              />
+              <span className="auction-ended-brand-text">
+                Auction Control Center
+              </span>
+            </div>
+            <div className="auction-ended-title">
+              Auction <span className="auction-ended-highlight">Ended</span>
+            </div>
+            <div className="auction-ended-subtitle">
+              Final standings are being prepared...
+            </div>
+            <div className="auction-ended-chip">Redirecting to Results</div>
           </div>
         </div>
       )}
-
       {lotResultPopup && (
-        <div className="overlay lot-result-overlay">
-          <div
-            className={`stamp is-${lotResultPopup.type}`}
-            style={teamStyle({ name: lotResultPopup.teamName })}
-          >
-            <span className="stamp-word">
-              {lotResultPopup.type === "sold" ? "Sold" : "Unsold"}
-            </span>
+        <div className="lot-result-overlay">
+          <div className={`lot-result-toast ${lotResultPopup.type}`}>
             {lotResultPopup.type === "sold" ? (
               <>
-                <TeamLogo
-                  team={{ name: lotResultPopup.teamName }}
-                  logo={lotResultPopup.teamLogo || "ipl.png"}
-                  size={104}
-                  className="stamp-logo"
-                />
-                <span className="stamp-player">{lotResultPopup.playerName}</span>
-                <span className="stamp-to">to {lotResultPopup.teamName}</span>
-                <span className="stamp-amount num gold-text">
-                  {formatCr(lotResultPopup.amount || 0)}
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="stamp-player">{lotResultPopup.playerName}</span>
-                <span className="stamp-to">No bids this time</span>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
-      {isPaused && (
-        <div className="overlay war-overlay">
-          <div className="war-modal">
-            <div className="pause-icon" aria-hidden="true">
-              <span />
-              <span />
-            </div>
-            <h3 className="war-modal-title">Auction paused</h3>
-            <p className="war-modal-sub">
-              {pauseMessage ||
-                "The host has paused the auction. It will pick up from where it stopped."}
-            </p>
-            <span className="pill num">
-              Resumes from 00:{String(timeLeft ?? 15).padStart(2, "0")}
-            </span>
-            {isAdmin && (
-              <button onClick={resumeAuction} className="btn btn-gold btn-block">
-                Resume Auction
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      <header className="topbar war-topbar">
-        <div className="war-brand">
-          <Brand label="War Room" />
-          <span className={`live-chip ${isPaused ? "is-paused" : ""}`}>
-            {!isPaused && <span className="live-dot" aria-hidden="true" />}
-            {isPaused ? "Paused" : "Live"}
-          </span>
-        </div>
-        <div className="topbar-right">
-          <button
-            className="code-pill"
-            onClick={copyRoomCode}
-            title="Copy room code"
-          >
-            <span className="code-pill-label">Room</span>
-            <span className="code-pill-value">
-              {copiedRoom ? "COPIED" : String(room || "").toUpperCase()}
-            </span>
-            <CopyIcon />
-          </button>
-          {isAdmin && (
-            <>
-              <button
-                className="btn btn-ghost btn-sm"
-                onClick={auctionActive ? pauseAuction : resumeAuction}
-              >
-                {auctionActive ? "Pause" : "Resume"}
-              </button>
-              <button
-                className="btn btn-danger btn-sm"
-                onClick={endAuctionNow}
-                disabled={roomState?.phase === "ended"}
-                aria-label="End Auction"
-              >
-                <span>
-                  End<span className="hide-sm"> auction</span>
-                </span>
-              </button>
-            </>
-          )}
-        </div>
-      </header>
-
-      <main className="war-main">
-        <section className="war-stage">
-          <div className="lot" style={teamStyle(highestBid?.team)}>
-            <div className="lot-tags">
-              <span className="pill">
-                Lot {Number.isFinite(lotNumber) ? lotNumber + 1 : "—"}
-              </span>
-              {currentPlayer && isCurrentPlayerForeign && (
-                <span className="pill pill-overseas">Overseas</span>
-              )}
-              {currentPlayer && !isCurrentPlayerForeign && (
-                <span className="pill">Indian</span>
-              )}
-            </div>
-
-            {currentPlayer ? (
-              <div className="lot-player" key={currentPlayer.player_id}>
-                <div className={`lot-avatar role-${roleKey}`}>
-                  {showPhoto ? (
-                    <img
-                      src={playerImageSrc}
-                      alt={currentPlayer.player_name}
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                    />
-                  ) : null}
-                  <span className="lot-avatar-initials">{playerInitials}</span>
-                </div>
-                <div className="lot-player-text">
-                  <span className={`lot-role role-${roleKey}`}>
-                    {currentPlayer.role || "Player"}
-                  </span>
-                  <h2 className="lot-name">{currentPlayer.player_name}</h2>
-                  <p className="lot-meta">
-                    {currentPlayer.country ||
-                      currentPlayer.nationality ||
-                      "Unknown country"}
-                    <span aria-hidden="true">·</span>
-                    Base {formatCr(currentPlayer.base_price)}
-                  </p>
-                </div>
-                <div className="lot-points">
-                  <span className="lot-points-value num">
-                    {currentPlayer.points || 0}
-                  </span>
-                  <span className="lot-points-unit">pts</span>
-                </div>
-              </div>
-            ) : (
-              <div className="lot-player">
-                <div className="lot-player-text">
-                  <h2 className="lot-name">Awaiting player</h2>
-                  <p className="lot-meta">The next lot will appear here.</p>
-                </div>
-              </div>
-            )}
-
-            <div className="lot-board">
-              <div className="lot-bid">
-                <span className="eyebrow">
-                  {hasActiveBid ? "Current bid" : "Base price"}
-                </span>
-                <span className="lot-bid-amount num" key={displayedBid}>
-                  {formatCr(displayedBid)}
-                </span>
-                <span
-                  className={`lot-bidder ${isHighestBidder ? "is-you" : ""}`}
-                >
-                  {hasActiveBid ? (
-                    <>
-                      <TeamLogo
-                        team={highestBid?.team}
-                        logo={highestBidLogo}
-                        size={26}
-                      />
-                      {isHighestBidder
-                        ? "You're leading"
-                        : `${highestBidderName} leads`}
-                    </>
-                  ) : (
-                    "No bids yet"
-                  )}
-                </span>
-              </div>
-
-              <div className={`lot-timer ${timerState}`}>
-                <svg viewBox="0 0 120 120" aria-hidden="true">
-                  <circle className="ring-track" cx="60" cy="60" r={RING_RADIUS} />
-                  <circle
-                    className="ring-fill"
-                    cx="60"
-                    cy="60"
-                    r={RING_RADIUS}
-                    strokeDasharray={ringCircumference}
-                    strokeDashoffset={
-                      ringCircumference * (1 - timerPercent / 100)
+                <div className="lot-result-title">SOLD</div>
+                <div className="lot-result-team-logo-wrap">
+                  <img
+                    src={
+                      lotResultPopup.teamLogo
+                        ? fileUrl(lotResultPopup.teamLogo)
+                        : fileUrl("ipl.png")
                     }
-                    style={{
-                      transition: isQuickTimerReset
-                        ? "stroke-dashoffset 0.22s ease-out, stroke 0.3s ease"
-                        : "stroke-dashoffset 1s linear, stroke 0.3s ease",
+                    alt={lotResultPopup.teamName || "Winning team logo"}
+                    className="lot-result-team-logo"
+                    onError={(e) => {
+                      if (!e.currentTarget.dataset.fallbackTried) {
+                        e.currentTarget.dataset.fallbackTried = "true";
+                        e.currentTarget.src = lotResultPopup.teamLogo
+                          ? `/logos/${lotResultPopup.teamLogo}`
+                          : fileUrl("ipl.png");
+                      }
                     }}
                   />
-                </svg>
-                <div className="lot-timer-text">
-                  <span className="lot-timer-value num">
-                    {isPaused ? "II" : timeLeft !== null ? timeLeft : "--"}
-                  </span>
-                  <span className="lot-timer-unit">
-                    {isPaused ? "paused" : "sec"}
-                  </span>
                 </div>
+                <div className="lot-result-amount-label">Sold at</div>
+                <div className="lot-result-amount-value">
+                  {formatCr(lotResultPopup.amount || 0)}
+                </div>
+              </>
+            ) : (
+              <div className="lot-result-title">UNSOLD</div>
+            )}
+          </div>
+        </div>
+      )}
+      {isPaused && (
+        <div className="pause-overlay">
+          <div className="pause-modal">
+            <div className="pause-icon-wrap">
+              <div className="pause-icon-pulse" />
+              <div className="pause-icon-core">
+                <svg
+                  className="pause-icon-svg"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
               </div>
             </div>
-
-            <div className="lot-history">
-              <span className="eyebrow">Last bids</span>
-              {displayedRecentBids.length === 0 ? (
-                <p className="lot-history-empty">
-                  Bids will show up here as they come in.
-                </p>
-              ) : (
-                <ul className="lot-history-list">
-                  {displayedRecentBids.map((bid, index) => {
-                    const bidTeam = (roomState.teams || []).find(
-                      (t) =>
-                        t.id === (bid.teamId || bid.team?.id) ||
-                        t.name === (bid.teamName || bid.team?.name),
-                    );
-                    return (
-                      <li
-                        key={`${bid.teamId || bid.team?.id || "team"}-${bid.amount}-${bid.placedAt || index}`}
-                        className={index === 0 ? "is-latest" : ""}
-                      >
-                        <TeamLogo team={bidTeam} size={22} />
-                        <span className="lot-history-team">
-                          {bid.teamName || bid.team?.name || "Unknown team"}
-                        </span>
-                        <span className="lot-history-amount num">
-                          {formatCr(Number(bid.amount) || 0)}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
+            <h3 className="pause-title">Auction Paused</h3>
+            <p className="pause-subtitle">
+              {pauseMessage ||
+                "Admin has paused the auction. Please wait for it to resume."}
+            </p>
+            <div className="pause-actions">
+              <div className="pause-timer-pill">
+                Resumes from 00:{String(timeLeft ?? 15).padStart(2, "0")}
+              </div>
+              {isAdmin && (
+                <button onClick={resumeAuction} className="pause-resume-btn">
+                  Resume Auction
+                </button>
               )}
             </div>
           </div>
+        </div>
+      )}
 
-          <div className="bid-dock">
-            {myTeam && (
-              <div className="my-strip" style={teamStyle(myTeam)}>
-                <TeamLogo team={myTeam} size={30} />
-                <div className="my-strip-text">
-                  <span className="my-strip-purse num">
-                    {formatCr(myTeamPurse)}
-                    <small> left</small>
-                  </span>
-                  <span className="my-strip-meta num">
-                    {myPlayers.length}/15 players · {myForeignPlayersCount}/6
-                    overseas
-                  </span>
-                </div>
-              </div>
-            )}
-            <div className="bid-row">
-              {renderBidButtons()}
-              <button
-                className="bid-btn is-quiet"
-                onClick={handleLotAction}
-                disabled={!currentPlayer || isPaused || isHighestBidder}
-              >
-                <span className="bid-btn-inc">
-                  {lotActionLoading ? "Wait..." : lotActionLabel}
-                </span>
-                <span className="bid-btn-to num">
-                  {highestBid
-                    ? `${withdrawCount}/${Math.max(1, participantCount - 1)} out`
-                    : `${skipCount}/${Math.max(1, participantCount)} skipped`}
-                </span>
-              </button>
+      <div className="auction-container">
+        {/* Header */}
+        <header className="auction-header glass-card">
+          <div className="header-title">
+            <img src={fileUrl("ipl.png")} alt="IPL" className="logo-image" />
+            <div>
+              <h1 className="title">
+                War Room <span className="highlight">Live.</span>
+              </h1>
             </div>
           </div>
-        </section>
-
-        <aside className="war-side">
-          <div className="side-head">
-            <h2 className="side-title">Live standings</h2>
-            <span className="eyebrow">Tap a team for its squad</span>
-          </div>
-          <ol className="standings">
-            {rankedWithPositions.map((team) => {
-              const expanded = expandedTeamId === team.id;
-              const isMine = myTeam?.id === team.id;
-              const count = (team.players || []).length;
-              return (
-                <li
-                  key={team.id}
-                  className={`standing ${isMine ? "is-mine" : ""} ${expanded ? "is-open" : ""}`}
-                  style={teamStyle(team)}
+          <div className="room-stats">
+            <button
+              className="stat-box compact copy-room-btn"
+              onClick={copyRoomCode}
+              title="Copy room code"
+            >
+              <span className="stat-label">Room</span>
+              <span className="stat-value highlight-text small-code">
+                {copiedRoom ? "Copied" : room}
+              </span>
+            </button>
+            {isAdmin && (
+              <>
+                <button
+                  className={`nav-action ${!auctionActive ? "resume" : ""}`}
+                  onClick={auctionActive ? pauseAuction : resumeAuction}
                 >
-                  <button
-                    className="standing-row"
-                    onClick={() => toggleTeamExpansion(team.id)}
-                    aria-expanded={expanded}
-                  >
-                    <span className="standing-rank num">{team._rank}</span>
-                    <TeamLogo team={team} size={34} />
-                    <span className="standing-main">
-                      <span className="standing-name">
-                        {team.name}
-                        {isMine && <span className="standing-you">You</span>}
-                      </span>
-                      <span className="standing-meta num">
-                        {formatCr(team.purse)} left · {count}/15
-                      </span>
-                      <span className="standing-bar" aria-hidden="true">
-                        <span
-                          style={{
-                            width: `${Math.min(100, (count / 15) * 100)}%`,
+                  {auctionActive ? "Stop" : "Resume"}
+                </button>
+                <button
+                  className="nav-action end-now"
+                  onClick={endAuctionNow}
+                  disabled={roomState?.phase === "ended"}
+                >
+                  End Auction
+                </button>
+              </>
+            )}
+          </div>
+        </header>
+
+        {/* Main 3-Column Layout */}
+        <main className="auction-grid">
+          {/* Center Column: Arena & Controls */}
+          <section className="center-panel">
+            {/* Player Arena & Timer */}
+            <div className="player-arena glass-card">
+              {/* Player Info */}
+              {currentPlayer ? (
+                <div className="active-player-info">
+                  <div className="player-main-row">
+                    <div
+                      className={`player-image-wrap ${playerImageSrc ? "" : "no-image"}`}
+                    >
+                      {playerImageSrc ? (
+                        <img
+                          src={playerImageSrc}
+                          alt={currentPlayer.player_name}
+                          className="player-image"
+                          onError={(e) => {
+                            if (!e.currentTarget.dataset.fallbackTried) {
+                              e.currentTarget.dataset.fallbackTried = "true";
+                              e.currentTarget.src = defaultAvatarSrc;
+                              return;
+                            }
+                            e.currentTarget.parentElement?.classList.add(
+                              "no-image",
+                            );
                           }}
                         />
+                      ) : null}
+                      <div className="player-image-fallback">
+                        {playerInitials}
+                      </div>
+                    </div>
+
+                    <div className="player-content-main">
+                      <div className="player-name-row">
+                        <h2 className="player-name">
+                          {currentPlayer.player_name}
+                        </h2>
+                      </div>
+
+                      <div className="player-meta-inline">
+                        <span className="player-meta-item">
+                          {currentPlayer.role || "Unknown Role"}
+                        </span>
+                        <span className="player-meta-dot">•</span>
+                        <span className="player-meta-item">
+                          {currentPlayer.country ||
+                            currentPlayer.nationality ||
+                            "Unknown Country"}
+                        </span>
+                        <span className="player-meta-dot">•</span>
+                        <span className="player-meta-item">
+                          Base: {formatCr(currentPlayer.base_price)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="player-points-chip">
+                      <span className="player-points-value">
+                        {currentPlayer.points || 0}
                       </span>
-                    </span>
-                    <span className="standing-pts num">
-                      {team.points || 0}
-                      <small>pts</small>
-                    </span>
-                    <svg
-                      className="standing-chev"
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M9 6l6 6-6 6"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </button>
-                  {expanded && (
-                    <div className="standing-squad">
-                      {count === 0 ? (
-                        <p className="standing-empty">No players bought yet.</p>
+                      <span className="player-points-unit">PTS</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="active-player-info">
+                  <h2 className="player-name">Awaiting Player</h2>
+                  <div className="player-tags">
+                    <span className="feature-tag">Auction not started</span>
+                  </div>
+                </div>
+              )}
+
+              <div className="main-bid-and-history">
+                <div className="current-bid-display">
+                  <div className="current-bid-main">
+                    <div className="current-bid-text">
+                      <span className="bid-label">
+                        {hasActiveBid ? "Current Bid" : "Base Price"}
+                      </span>
+                      <span className="bid-amount">
+                        {formatCr(displayedBid)}
+                      </span>
+                      <span
+                        className={`bid-winner ${isHighestBidder ? "leading" : ""}`}
+                      >
+                        {hasActiveBid
+                          ? isHighestBidder
+                            ? "You are leading!"
+                            : `Team: ${highestBidderName}`
+                          : "NO BIDS"}
+                      </span>
+                    </div>
+                    <div className="current-bid-logo-wrap">
+                      {highestBidLogo ? (
+                        <img
+                          src={fileUrl(highestBidLogo)}
+                          alt="Highest bidder logo"
+                          className="current-bid-logo"
+                          onError={(e) => {
+                            if (!e.currentTarget.dataset.fallbackTried) {
+                              e.currentTarget.dataset.fallbackTried = "true";
+                              e.currentTarget.src = `/logos/${highestBidLogo}`;
+                              return;
+                            }
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
                       ) : (
-                        team.players.map((player) => (
-                          <div
-                            key={`${team.id}-${player.player_id}`}
-                            className="squad-row"
-                          >
-                            <span className={getRoleDotClass(player.role)} />
-                            <span className="squad-row-name">
-                              {player.player_name}
-                            </span>
-                            <span className="squad-row-pts num">
-                              {player.points || 0}
-                            </span>
-                          </div>
-                        ))
+                        <img
+                          src={fileUrl("ipl.png")}
+                          alt="IPL logo"
+                          className="current-bid-logo"
+                        />
                       )}
                     </div>
+                  </div>
+                </div>
+
+                <div className="recent-bids-panel recent-bids-main-right">
+                  <div className="recent-bids-head">
+                    <div className="recent-bids-title">Last Bids</div>
+                  </div>
+
+                  <div className="recent-bids-list">
+                    {displayedRecentBids.map((bid, index) => (
+                      <div
+                        key={`${bid.teamId || bid.team?.id || "team"}-${bid.amount}-${bid.placedAt || index}`}
+                        className="recent-bid-row"
+                      >
+                        <span className="recent-bid-team">
+                          {bid.teamName || bid.team?.name || "Unknown Team"}
+                        </span>
+                        <span className="recent-bid-amount">
+                          {formatCr(Number(bid.amount) || 0)}
+                        </span>
+                      </div>
+                    ))}
+
+                    {Array.from({ length: emptyRecentBidSlots }).map(
+                      (_, index) => (
+                        <div
+                          key={`recent-empty-${index}`}
+                          className="recent-bid-row empty"
+                          aria-hidden="true"
+                        >
+                          <span className="recent-bid-team"></span>
+                          <span className="recent-bid-amount"></span>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Timer just above bidding panel */}
+            <div className="glass-card timer-wrapper static-timer">
+              <div className="timer-display">
+                {isPaused
+                  ? "PAUSED"
+                  : timeLeft !== null
+                    ? `00:${timeLeft.toString().padStart(2, "0")}`
+                    : "--"}
+              </div>
+              <div className="timer-bar-container">
+                <div
+                  className={`timer-bar-fill ${
+                    timeLeft <= 5 ? "danger" : timeLeft <= 10 ? "warning" : ""
+                  }`}
+                  style={{
+                    width: `${timerPercent}%`,
+                    transition: isQuickTimerReset
+                      ? "width 0.22s ease-out, background-color 0.3s ease"
+                      : "width 1s linear, background-color 0.3s ease",
+                  }}
+                ></div>
+              </div>
+            </div>
+
+            {/* Bidding Controls */}
+            <div className="bidding-controls glass-card">
+              <h3 className="section-title">Bidding Arena</h3>
+              <div className="bidding-buttons">
+                {hasCompletedSquad ? (
+                  <div className="squad-completed-warning">
+                    Squad completed!
+                  </div>
+                ) : hasReachedForeignLimit ? (
+                  <div className="foreign-limit-warning">
+                    You can only buy 6 foreign players
+                  </div>
+                ) : hasActiveBid ? (
+                  <>
+                    <button
+                      className="btn bid-btn"
+                      onClick={() => placeBid(nextBid25)}
+                      disabled={!canBid25}
+                    >
+                      + 25 L
+                    </button>
+                    <button
+                      className="btn bid-btn"
+                      onClick={() => placeBid(nextBid50)}
+                      disabled={!canBid50}
+                    >
+                      + 50 L
+                    </button>
+                    <button
+                      className="btn bid-btn-primary"
+                      onClick={() => placeBid(nextBid100)}
+                      disabled={!canBid100}
+                    >
+                      + 1 Cr
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    className="btn bid-btn-primary bid-btn-opening"
+                    onClick={placeOpeningBid}
+                    disabled={!canPlaceOpeningBid}
+                  >
+                    Bid
+                  </button>
+                )}
+                <div className="bid-actions-inline">
+                  <button
+                    className="btn bid-action-btn bid-action-btn-danger"
+                    onClick={handleLotAction}
+                    disabled={!currentPlayer || isPaused || isHighestBidder}
+                  >
+                    {lotActionLoading ? "Please wait..." : lotActionLabel}
+                    <div className="bid-action-meta">
+                      {highestBid
+                        ? `Withdrawn ${withdrawCount}/${Math.max(
+                            1,
+                            participantCount - 1,
+                          )}`
+                        : `Skipped ${skipCount}/${Math.max(1, participantCount)}`}
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Right Column: Live Standings */}
+          <aside className="side-panel glass-card standings-panel">
+            <h2 className="section-title">Live Standings</h2>
+            <div className="standings-list">
+              {rankedWithPositions.map((team) => (
+                <div
+                  key={team.id}
+                  className="standing-item"
+                  onClick={() => toggleTeamExpansion(team.id)}
+                >
+                  <div className="standing-team-info">
+                    <div className="team-avatar-small">#{team._rank}</div>
+                    <div className="standing-team-main">
+                      <div className="standing-head-row">
+                        <h4 className="standing-name">{team.name}</h4>
+                        <div className="standing-head-right">
+                          <span className="standing-expand-indicator">
+                            {expandedTeamId === team.id ? "▾" : "▸"}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="standing-summary">
+                        Purse: {formatCr(team.purse)}
+                      </div>
+                    </div>
+                  </div>
+                  {expandedTeamId === team.id && team.players.length > 0 && (
+                    <div className="standing-expanded-wrap">
+                      <div className="team-player-list">
+                        {team.players.map((player) => (
+                          <div
+                            key={`${team.id}-${player.player_id}`}
+                            className="team-player-row"
+                          >
+                            <div className="team-player-left">
+                              <span className={getRoleDotClass(player.role)} />
+                              <span className="team-player-name">
+                                {player.player_name}
+                              </span>
+                            </div>
+                            <div className="team-player-right">
+                              <span className="team-player-points">
+                                {player.points || 0} pts
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
-                </li>
-              );
-            })}
-          </ol>
-        </aside>
-      </main>
+                  <div className="standing-points-rail">
+                    <div className="team-points-badge">
+                      {team.points || 0} pts
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </main>
+      </div>
     </div>
   );
 };
